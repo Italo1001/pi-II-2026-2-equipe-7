@@ -1,6 +1,6 @@
 import { endSession, getAccessToken, getSessionSnapshot } from '../auth/session.js';
 
-const API_URL = 'https://jurisfacil.onrender.com';
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 export class ApiError extends Error {
   constructor(status, code) {
