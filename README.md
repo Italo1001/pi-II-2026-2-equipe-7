@@ -105,7 +105,22 @@ A plataforma foi pensada para pessoas que não possuem conhecimento técnico na 
 | Git e GitHub | Controle de versões |
 
 
+## Estrutura de diretórios
 
+```text
+pi-II-2026-2-equipe-7/
+├── JurisFacil/
+│   ├── backend/
+│   ├── frontend/
+│   ├── docker-compose.yml
+│   └── .env.example
+├── docs/
+│   ├── manual-do-usuario.md
+│   ├── transferencia-conhecimento.md
+│   ├── conexao-producao.md
+│   └── backup-e-restauracao.md
+└── README.md
+```
 
 ## Como executar com Docker
 
