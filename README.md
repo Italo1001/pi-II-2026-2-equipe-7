@@ -1,5 +1,6 @@
 # JurisFácil
 
+**Dicionário jurídico desenvolvido no Projeto Integrador II da UFC, em parceria com a Faculdade Primeiro de Janeiro (FPJ).**
 ### **O Direito explicado de forma simples.**
 
 
@@ -8,11 +9,17 @@
 
 ## Sobre o Projeto
 
+
 O **JurisFácil** é um sistema web desenvolvido com o objetivo de **facilitar a compreensão de termos e expressões jurídicas**.
 
 A plataforma foi pensada para pessoas que não possuem conhecimento técnico na área do Direito e desejam compreender rapidamente o significado de palavras e conceitos jurídicos.
 
+## Documentação rápida
 
+- [Manual do usuário](./docs/manual-do-usuario.md)
+- [Transferência de conhecimento (KT)](./docs/transferencia-conhecimento.md)
+- [Conexão com o ambiente de produção](./docs/conexao-producao.md)
+- [Backup e restauração](./docs/backup-e-restauracao.md)
 
 
 ##  Funcionalidades
@@ -77,6 +84,81 @@ A plataforma foi pensada para pessoas que não possuem conhecimento técnico na 
 | RNF08 | Permitir futuras expansões       |
 | RNF09 | Linguagem clara e acessível      |
 | RNF10 | Armazenamento em banco de dados  |
+
+## Tecnologias utilizadas
+
+| Tecnologia | Uso no projeto |
+| --- | --- |
+| Java 21 | Linguagem do backend |
+| Spring Boot 4.1.1 | Desenvolvimento da API |
+| Spring Security | Proteção das funcionalidades administrativas |
+| JWT | Autenticação |
+| Spring Data JPA / Hibernate | Persistência dos dados |
+| PostgreSQL 17 | Banco de dados |
+| Maven | Gerenciamento de dependências |
+| React 19 | Frontend |
+| React Router | Navegação |
+| Vite 8 | Ambiente de desenvolvimento |
+| Tailwind CSS 4 | Estilização |
+| Docker e Docker Compose | Execução dos serviços |
+| Nginx | Servidor do frontend e encaminhamento da API |
+| Git e GitHub | Controle de versões |
+
+
+
+
+## Como executar com Docker
+
+### Pré-requisitos
+
+- Git instalado.
+- Docker Desktop instalado e em execução.
+- Java 21 e Maven instalados.
+
+### Clonar o projeto
+
+```bash
+git clone https://github.com/Italo1001/pi-II-2026-2-equipe-7.git
+cd pi-II-2026-2-equipe-7
+```
+
+### Compilar o backend
+
+```bash
+cd JurisFacil/backend
+mvn clean package -DskipTests
+cd ..
+```
+
+### Configurar o ambiente
+
+Crie um arquivo `.env` na pasta `JurisFacil`, ao lado do `docker-compose.yml`, contendo:
+
+```env
+JWT_SECRET=coloque_uma_chave_longa_e_aleatoria_com_pelo_menos_32_bytes
+```
+
+### Iniciar o sistema
+
+```bash
+docker compose up --build -d
+```
+
+Acesse o sistema em:
+
+- Site: [http://localhost](http://localhost)
+- Backend: [http://localhost:8080](http://localhost:8080)
+
+### Parar o sistema
+
+```bash
+docker compose down
+```
+
+Esse comando encerra os contêineres sem apagar os dados armazenados no volume do banco.
+
+
+
 
 ###  Equipe de Desenvolvimento
 
