@@ -1,6 +1,6 @@
 # Frontend do JurisFácil
 
-Este guia descreve o frontend da branch `master`, no commit [`91f6d2f`](https://github.com/Italo1001/pi-II-2026-2-equipe-7/commit/91f6d2f0fa4100722c391aafcb14c8b1bd786603). O projeto usa React com JSX, Vite, React Router, Tailwind CSS e Lucide React. O backend é uma API HTTP em Spring Boot.
+Este guia descreve o frontend da branch `master`. O projeto usa React com JSX, Vite, React Router, Tailwind CSS e Lucide React. O backend é uma API HTTP em Spring Boot.
 
 ## Organização das pastas
 
