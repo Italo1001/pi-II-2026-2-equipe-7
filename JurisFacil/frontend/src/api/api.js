@@ -30,7 +30,6 @@ async function requestJson(path, { signal, method = 'GET', data, authenticated =
     throw new ApiError(0, 'NETWORK');
   }
   if (resposta.status === 401 && token) {
-    // Uma resposta atrasada da sessão anterior não encerra um novo login.
     endSession('invalid', token);
     throw new ApiError(401, 'SESSION_INVALID');
   }
@@ -60,9 +59,6 @@ export const listarTermosPCategoria = (id, options) => requestJson(`/categorias/
 export const listarAreas = (options) => requestList('/areas', options);
 export const cadastrarTermo = (dados, options) => requestJson('/termos', { ...options, authenticated: true, method: 'POST', data: dados });
 export const editarTermo = (id, dados, options) => requestJson(`/termos/${encodeURIComponent(id)}`, { ...options, authenticated: true, method: 'PUT', data: dados });
-
-export const autenticar = (email, senha, options) => requestJson('/auth/login', {
-  ...options, authenticated: false, method: 'POST', data: { email: email.trim(), senha },
-});
-
+export const excluirTermo = (id, options) => requestJson(`/termos/${encodeURIComponent(id)}`, {...options, authenticated: true, method: 'DELETE',});
+export const autenticar = (email, senha, options) => requestJson('/auth/login', {...options, authenticated: false, method: 'POST', data: { email: email.trim(), senha },});
 export const realizarLogin = autenticar;
