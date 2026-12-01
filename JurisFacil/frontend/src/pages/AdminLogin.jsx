@@ -80,9 +80,26 @@ export default function AdminLogin() {
           {notice && <p role="status" className="border-l-2 border-[#8C7356] p-4 text-sm">{notice}</p>}
           <div>
             <label htmlFor="admin-email" className="mb-2 block text-sm font-semibold">E-mail</label>
-            <input ref={emailRef} id="admin-email" name="email" type="email" autoComplete="username" required disabled={loading}
-              aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined}
-              className="min-h-12 w-full border border-[#D4D1CC] bg-white px-4" placeholder="seu@email.com" />
+            <input
+              ref={emailRef}
+              id="admin-email"
+              name="email"
+              type="email"
+              autoComplete="username"
+              enterKeyHint="next"
+              required
+              disabled={loading}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'email-error' : undefined}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  passwordRef.current?.focus();
+                }
+              }}
+              className="min-h-12 w-full border border-[#D4D1CC] bg-white px-4"
+              placeholder="seu@email.com"
+            />
             {errors.email && <p id="email-error" className="mt-2 text-sm text-red-800">{errors.email}</p>}
           </div>
           <div>
