@@ -20,6 +20,7 @@ A plataforma foi pensada para pessoas que não possuem conhecimento técnico na 
 - [Transferência de conhecimento (KT)](./docs/transferencia-conhecimento.md)
 - [Conexão com o ambiente de produção](./docs/conexao-producao.md)
 - [Backup e restauração](./docs/backup-e-restauracao.md)
+- [Descrição Front](/docs/kt/frontend.md)
 
 
 ##  Funcionalidades
