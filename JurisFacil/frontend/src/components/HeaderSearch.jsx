@@ -1,19 +1,30 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import RequestState from './RequestState';
 import { requestMessages } from '../utils/requestMessages';
 import { pesquisarTermo } from '../api/api';
+
+function normalizar(texto) {
+  return String(texto ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR')
+    .trim();
+}
 
 export default function HeaderSearch() {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [response, setResponse] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(-1);
 
   const container = useRef(null);
   const input = useRef(null);
+  const itemRefs = useRef([]);
   const id = useId();
+  const navigate = useNavigate();
 
   const search = query.trim();
   const visible = open && Boolean(search);
@@ -25,6 +36,19 @@ export default function HeaderSearch() {
   const loading = Boolean(search) && !current;
   const results = current ? response.results : [];
   const error = current ? response.error : '';
+
+  useEffect(() => {
+    setActiveIndex(-1);
+  }, [search]);
+
+  useEffect(() => {
+    if (activeIndex >= 0 && itemRefs.current[activeIndex]) {
+      itemRefs.current[activeIndex].scrollIntoView({
+        block: 'nearest',
+        behavior: 'smooth',
+      });
+    }
+  }, [activeIndex]);
 
   useEffect(() => {
     if (!search) return;
@@ -40,12 +64,23 @@ export default function HeaderSearch() {
         }
 
         if (!controller.signal.aborted) {
-          setResponse({
-            search,
-            attempt,
-            results: data,
-            error: '',
-          });
+          const prefixo = normalizar(search);
+          const resultados = data
+            .filter(term => normalizar(term.nome).startsWith(prefixo))
+            .sort((a, b) =>
+              a.nome.localeCompare(b.nome, 'pt-BR', {
+                sensitivity: 'base',
+              })
+            );
+
+          if (!controller.signal.aborted) {
+            setResponse({
+              search,
+              attempt,
+              results: resultados,
+              error: '',
+            });
+          }
         }
       } catch (error) {
         if (!controller.signal.aborted) {
@@ -69,6 +104,7 @@ export default function HeaderSearch() {
     function closeOutside(event) {
       if (!container.current?.contains(event.target)) {
         setOpen(false);
+        setActiveIndex(-1);
       }
     }
 
@@ -82,10 +118,44 @@ export default function HeaderSearch() {
   function closeResults() {
     input.current?.focus({ preventScroll: true });
     setOpen(false);
+    setActiveIndex(-1);
+  }
+
+  function handleSelectTerm(term) {
+    setOpen(false);
+    setQuery('');
+    setActiveIndex(-1);
+    navigate(`/termo/${term.id}`);
+  }
+
+  function handleKeyDown(event) {
+    if (event.key === 'Escape') {
+      closeResults();
+      return;
+    }
+
+    if (!visible || loading || error || results.length === 0) return;
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActiveIndex((prev) => (prev < results.length - 1 ? prev + 1 : 0));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActiveIndex((prev) => (prev > 0 ? prev - 1 : results.length - 1));
+    } else if (event.key === 'Enter' && activeIndex >= 0 && activeIndex < results.length) {
+      event.preventDefault();
+      handleSelectTerm(results[activeIndex]);
+    }
   }
 
   function submit(event) {
     event.preventDefault();
+
+    if (visible && activeIndex >= 0 && activeIndex < results.length) {
+      handleSelectTerm(results[activeIndex]);
+      return;
+    }
+
     setOpen(true);
     input.current?.focus({ preventScroll: true });
 
@@ -101,13 +171,10 @@ export default function HeaderSearch() {
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setOpen(false);
+          setActiveIndex(-1);
         }
       }}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') {
-          closeResults();
-        }
-      }}
+      onKeyDown={handleKeyDown}
     >
       <form
         role="search"
@@ -122,11 +189,16 @@ export default function HeaderSearch() {
         <input
           ref={input}
           id={id}
-          type="search"
+          type="text"
           value={query}
           autoComplete="off"
           placeholder="Pesquisar termo…"
           aria-controls={visible ? `${id}-results` : undefined}
+          aria-activedescendant={
+            activeIndex >= 0 && results[activeIndex]
+              ? `${id}-option-${results[activeIndex].id}`
+              : undefined
+          }
           onFocus={() => setOpen(true)}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -170,32 +242,50 @@ export default function HeaderSearch() {
             </button>
           </div>
 
-          {!loading && error && <div className="px-5 text-sm">
-            <RequestState error={error} onRetry={() => setAttempt(value => value + 1)} />
-          </div>}
+          {!loading && error && (
+            <div className="px-5 text-sm">
+              <RequestState error={error} onRetry={() => setAttempt(value => value + 1)} />
+            </div>
+          )}
 
           {!loading && !error && (
             results.length > 0 ? (
-              <ul>
-                {results.map((term) => (
-                  <li key={term.id}>
-                    <Link
-                      to={`/termo/${term.id}`}
-                      onClick={() => {
-                        setOpen(false);
-                        setQuery('');
-                      }}
-                      className="block border-b border-[#D4D1CC] px-4 py-4 hover:bg-[#EEEAE4]"
+              <ul role="listbox">
+                {results.map((term, index) => {
+                  const isHighlighted = index === activeIndex;
+
+                  return (
+                    <li
+                      key={term.id}
+                      id={`${id}-option-${term.id}`}
+                      role="option"
+                      aria-selected={isHighlighted}
+                      ref={(el) => (itemRefs.current[index] = el)}
+                      onMouseEnter={() => setActiveIndex(index)}
                     >
-                      <span className="block font-serif text-xl">
-                        {term.nome}
-                      </span>
-                      <span className="mt-1 block text-xs text-[#696969]">
-                        {term.area || 'Área não informada'}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
+                      <Link
+                        to={`/termo/${term.id}`}
+                        onClick={() => {
+                          setOpen(false);
+                          setQuery('');
+                          setActiveIndex(-1);
+                        }}
+                        className={`block border-b border-[#D4D1CC] px-4 py-4 transition-colors ${
+                          isHighlighted
+                            ? 'border-l-4 border-l-[#8C7356] bg-[#EEEAE4]'
+                            : 'hover:bg-[#EEEAE4]'
+                        }`}
+                      >
+                        <span className="block font-serif text-xl">
+                          {term.nome}
+                        </span>
+                        <span className="mt-1 block text-xs text-[#696969]">
+                          {term.area || 'Área não informada'}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <p role="status" className="p-5 text-sm text-[#55585B]">

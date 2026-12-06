@@ -40,7 +40,7 @@ export default function AdminTermForm() {
 
     try {
       await cadastrarTermo({
-        termo: nome.trim(),
+        nome: nome.trim(),
         significado: tecnica.trim(),
         categoriaId: Number(categoriaId),
         areaId: Number(area),
