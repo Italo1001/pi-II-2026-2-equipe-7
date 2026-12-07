@@ -1,0 +1,5 @@
+Chromium 158.0.8127.0
+iPhone 15 {'width': 393, 'height': 659} busca → detalhe OK; largura documento 393
+iPhone 15 login inválido 401 OK
+iPhone 15 landscape {'width': 734, 'height': 343} busca → detalhe OK; largura documento 734
+iPhone 15 landscape login inválido 401 OK

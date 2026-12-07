@@ -1,0 +1,15 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> jurisfacil@0.0.0 build
+> vite build
+
+vite v8.3.7 building client environment for production...
+transforming...
+✓ 1921 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.27 kB │ gzip:  0.69 kB
+dist/assets/index-DeiJx2wv.css   31.66 kB │ gzip:  6.68 kB
+dist/assets/index-b8qGbgCG.js   315.49 kB │ gzip: 97.82 kB
+
+✓ built in 455ms
