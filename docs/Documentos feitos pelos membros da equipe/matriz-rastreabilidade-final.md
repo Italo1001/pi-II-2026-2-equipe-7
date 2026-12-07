@@ -2,8 +2,6 @@
 
 **Data de referência:** 04/12/2026
 
-> **Importante sobre a estrutura:** a versão original da matriz não foi localizada entre os arquivos acessíveis durante a preparação deste pacote. Para não afirmar que a estrutura original foi preservada sem conferi-la, esta é uma matriz de trabalho com os campos de rastreabilidade identificados nas issues do projeto: RF, tela, rota/API, regra de negócio, perfil e issue. Ao integrar no repositório, transpor os dados para a mesma ordem, nomenclatura e formatação do arquivo original, sem eliminar colunas existentes.
-
 ## Matriz
 
 | RF | Requisito funcional | Tela / componente | Rota / API | Regra de negócio | Perfil autorizado | Issue / evidência | Situação documental |
