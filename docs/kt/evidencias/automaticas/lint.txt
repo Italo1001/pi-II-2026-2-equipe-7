@@ -1,0 +1,42 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> jurisfacil@0.0.0 lint
+> eslint .
+
+
+/workspace/scratch/5b5ff1cffe8f/kt-audit/JurisFacil/frontend/src/components/HeaderSearch.jsx
+  41:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  39 |
+  40 |   useEffect(() => {
+> 41 |     setActiveIndex(-1);
+     |     ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  42 |   }, [search]);
+  43 |
+  44 |   useEffect(() => {  react-hooks/set-state-in-effect
+
+/workspace/scratch/5b5ff1cffe8f/kt-audit/JurisFacil/frontend/src/components/SearchHero.jsx
+  24:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+  22 |   // Reseta o índice destacado sempre que o texto da busca mudar
+  23 |   useEffect(() => {
+> 24 |     setActiveIndex(-1);
+     |     ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  25 |   }, [query]);
+  26 |
+  27 |   // Faz o scroll acompanhar o item selecionado pelas setas  react-hooks/set-state-in-effect
+
+✖ 2 problems (2 errors, 0 warnings)
+

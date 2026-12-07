@@ -1,0 +1,58 @@
+Chromium 158.0.8127.0
+OK Login vazio
+OK 401
+360 / / {'largura': 360, 'foco': 'A', 'titulo': 'O Direito começapela compreensão.'}
+360 /termo/1 /termo/1 {'largura': 360, 'foco': 'A', 'titulo': 'Termo sintético KT'}
+360 /teste /teste {'largura': 360, 'foco': 'A', 'titulo': 'Teste de integração'}
+360 /inexistente /inexistente {'largura': 360, 'foco': 'A', 'titulo': 'Página não encontrada'}
+360 /admin/login /admin/login {'largura': 360, 'foco': 'A', 'titulo': 'Conhecimento claro começa com cuidado.'}
+360 /admin/previa /admin/previa {'largura': 360, 'foco': 'A', 'titulo': 'Visão geral'}
+360 /admin/previa/termos /admin/previa/termos {'largura': 360, 'foco': 'A', 'titulo': 'Termos'}
+360 /admin/previa/termos/novo /admin/previa/termos/novo {'largura': 360, 'foco': 'A', 'titulo': 'Novo termo'}
+360 /admin/previa/categorias /admin/previa/categorias {'largura': 360, 'foco': 'A', 'titulo': 'Categorias'}
+360 /admin/previa/areas /admin/previa/areas {'largura': 360, 'foco': 'A', 'titulo': 'Áreas do Direito'}
+768 / / {'largura': 768, 'foco': 'A', 'titulo': 'O Direito começapela compreensão.'}
+768 /termo/1 /termo/1 {'largura': 768, 'foco': 'A', 'titulo': 'Termo sintético KT'}
+768 /teste /teste {'largura': 768, 'foco': 'A', 'titulo': 'Teste de integração'}
+768 /inexistente /inexistente {'largura': 768, 'foco': 'A', 'titulo': 'Página não encontrada'}
+768 /admin/login /admin/login {'largura': 768, 'foco': 'A', 'titulo': 'Conhecimento claro começa com cuidado.'}
+768 /admin/previa /admin/previa {'largura': 768, 'foco': 'A', 'titulo': 'Visão geral'}
+768 /admin/previa/termos /admin/previa/termos {'largura': 768, 'foco': 'A', 'titulo': 'Termos'}
+768 /admin/previa/termos/novo /admin/previa/termos/novo {'largura': 768, 'foco': 'A', 'titulo': 'Novo termo'}
+768 /admin/previa/categorias /admin/previa/categorias {'largura': 768, 'foco': 'A', 'titulo': 'Categorias'}
+768 /admin/previa/areas /admin/previa/areas {'largura': 768, 'foco': 'A', 'titulo': 'Áreas do Direito'}
+1366 / / {'largura': 1366, 'foco': 'A', 'titulo': 'O Direito começapela compreensão.'}
+1366 /termo/1 /termo/1 {'largura': 1366, 'foco': 'A', 'titulo': 'Termo sintético KT'}
+1366 /teste /teste {'largura': 1366, 'foco': 'A', 'titulo': 'Teste de integração'}
+1366 /inexistente /inexistente {'largura': 1366, 'foco': 'A', 'titulo': 'Página não encontrada'}
+1366 /admin/login /admin/login {'largura': 1366, 'foco': 'A', 'titulo': 'Conhecimento claro começa com cuidado.'}
+1366 /admin/previa /admin/previa {'largura': 1366, 'foco': 'A', 'titulo': 'Visão geral'}
+1366 /admin/previa/termos /admin/previa/termos {'largura': 1366, 'foco': 'A', 'titulo': 'Termos'}
+1366 /admin/previa/termos/novo /admin/previa/termos/novo {'largura': 1366, 'foco': 'A', 'titulo': 'Novo termo'}
+1366 /admin/previa/categorias /admin/previa/categorias {'largura': 1366, 'foco': 'A', 'titulo': 'Categorias'}
+1366 /admin/previa/areas /admin/previa/areas {'largura': 1366, 'foco': 'A', 'titulo': 'Áreas do Direito'}
+OK Carregando /
+OK Erro /
+OK Recuperação
+OK Vazio /
+OK Carregando /termo/1
+OK Erro /termo/1
+OK Carregando /teste
+OK Erro /teste
+OK Carregando /admin/previa
+OK Erro /admin/previa
+OK Carregando /admin/previa/termos
+OK Erro /admin/previa/termos
+OK Vazio /admin/previa/termos
+OK Carregando /admin/previa/termos/novo
+OK Erro /admin/previa/termos/novo
+OK Carregando /admin/previa/categorias
+OK Erro /admin/previa/categorias
+OK Vazio /admin/previa/categorias
+OK Carregando /admin/previa/areas
+OK Erro /admin/previa/areas
+OK Vazio /admin/previa/areas
+Obrigatório em foco: term-nome
+OK Cadastro 201
+Foco dentro do diálogo: False
+Escape fechou: True

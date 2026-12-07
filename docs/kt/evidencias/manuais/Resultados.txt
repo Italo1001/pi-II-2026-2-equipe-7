@@ -1,0 +1,13 @@
+No teste no PC com o campo senha vazia o sistema apresentou a seguinte mensagem: "informe sua senha". E não autorizou o acesso ao sistema
+
+No teste no PC com os campos email e senha vazios o sistema apresentou a seguinte mensagem: "informe sua senha", e "informe seu email". E não autorizou o acesso ao sistema
+
+No teste no PC com um email malformatado o sistema apresentou a seguinte mensagem: "insira um email valido". E não autorizou o acesso ao sistema
+
+No teste no PC um email e senha validos o sistema autorizou o acesso ao sistema normalmente.
+
+No teste no PC ao tentar cadastrar um termo com todos os campos em branco o sistema não permite o salvamento e redireciona o usuário ao campo nome.
+
+No teste no PC ao tentar cadastrar um termo com todos os campos preenchidos o sistema não permite o salvamento e informa o usuário para verificar os campos preenchidos, porem os que permitem preenchimento estão corretos, o sistema apresentou um erro.
+
+Todos os testes de layout no celular passaram. Os testes foram realizados tanto em modo retrato como em paisagem e em nenhum dos testes o sistema apresentou mal formatação ou inconsistência 

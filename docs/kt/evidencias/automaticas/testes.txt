@@ -1,0 +1,55 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> jurisfacil@0.0.0 test
+> node --test tests/*.test.mjs
+
+file:///workspace/scratch/5b5ff1cffe8f/kt-audit/JurisFacil/frontend/src/api/api.js:3
+const API_URL = import.meta.env.VITE_API_URL || '/api';
+                                ^
+
+TypeError: Cannot read properties of undefined (reading 'VITE_API_URL')
+    at file:///workspace/scratch/5b5ff1cffe8f/kt-audit/JurisFacil/frontend/src/api/api.js:3:33
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.3
+✖ tests/api.test.mjs (68.320769ms)
+✔ restaura o token/user da equipe ao abrir ou recarregar a página (2.922156ms)
+✔ login persiste somente token e perfil permitido; logout remove ambos (1.445956ms)
+✔ token expirado persistido é removido antes de autorizar a interface (1.13756ms)
+✔ perfil persistido corrompido não quebra a página nem libera a sessão (1.072604ms)
+✔ login e logout em outra aba atualizam o estado desta aba (1.144059ms)
+✔ 401 antigo não apaga token renovado em outra aba antes do evento storage (1.202747ms)
+✔ expiração remove localStorage, mas temporizador antigo preserva renovação (2.709863ms)
+✔ falha ao gravar localStorage não produz login falsamente bem-sucedido (1.336224ms)
+file:///workspace/scratch/5b5ff1cffe8f/kt-audit/JurisFacil/frontend/src/api/api.js:3
+const API_URL = import.meta.env.VITE_API_URL || '/api';
+                                ^
+
+TypeError: Cannot read properties of undefined (reading 'VITE_API_URL')
+    at file:///workspace/scratch/5b5ff1cffe8f/kt-audit/JurisFacil/frontend/src/api/api.js:3:33
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.3
+✖ tests/session.test.mjs (65.784153ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 8
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.429645
+
+✖ failing tests:
+
+test at tests/api.test.mjs:1:1
+✖ tests/api.test.mjs (68.320769ms)
+  'test failed'
+
+test at tests/session.test.mjs:1:1
+✖ tests/session.test.mjs (65.784153ms)
+  'test failed'
