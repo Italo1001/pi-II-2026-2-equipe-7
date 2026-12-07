@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/termos"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "termo": "{{nomeTeste}} token invalido",
+      "significado": "Definição criada exclusivamente para teste automatizado.",
+      "categoriaId": {{categoriaId}},
+      "areaId": {{areaId}}
+    }
+auth:
+  type: bearer
+  credentials:
+    token: token-invalido
+scripts:
+  - type: afterResponse
+    code: 'pm.test("HTTP esperado: [401, 403]", () => { pm.expect(pm.response.code).to.be.oneOf([401, 403]); });'
+    language: text/javascript
+order: 2000

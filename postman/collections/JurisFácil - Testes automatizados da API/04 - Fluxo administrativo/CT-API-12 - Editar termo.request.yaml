@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{baseUrl}}/termos/{{termoTesteId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "termo": "{{nomeTeste}}",
+      "significado": "Definição atualizada pelo teste QA.",
+      "categoriaId": {{categoriaId}},
+      "areaId": {{areaId}}
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const faltam = ["termoTesteId", "token"].filter(k => !pm.collectionVariables.get(k));
+      if (faltam.length) { console.error("Pré-requisito ausente: " + faltam.join(", ")); pm.execution.skipRequest(); }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP esperado: 200", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });
+      pm.test("Dados da resposta", () => { const j=pm.response.json(); pm.expect(String(j.id)).to.eql(pm.variables.get("termoTesteId")); pm.expect(j.significado).to.eql("Definição atualizada pelo teste QA."); });
+    language: text/javascript
+order: 2000

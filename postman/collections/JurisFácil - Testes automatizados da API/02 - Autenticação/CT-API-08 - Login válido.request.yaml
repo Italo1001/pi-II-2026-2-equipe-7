@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{adminEmail}}",
+      "senha": "{{adminSenha}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP esperado: 200", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });
+      pm.test("Dados da resposta", () => { const j=pm.response.json(); pm.expect(j.token).to.be.a("string").and.not.empty; });
+      if (pm.response.code >= 200 && pm.response.code < 300) { const j=pm.response.json(); if (j.token !== undefined && j.token !== null) pm.collectionVariables.set("token", String(j.token)); }
+    language: text/javascript
+order: 1000

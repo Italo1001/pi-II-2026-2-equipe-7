@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/termos/busca?q=zzqa{{nomeTeste}}"
+method: GET
+queryParams:
+  q: zzqa{{nomeTeste}}
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP esperado: 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Lista vazia", function () {
+          const dados = pm.response.json();
+
+          pm.expect(dados).to.be.an("array");
+          pm.expect(dados.length).to.equal(0);
+      });
+    language: text/javascript
+order: 5000

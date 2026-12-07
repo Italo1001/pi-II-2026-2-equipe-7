@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{baseUrl}}/termos"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    code: '["token","termoTesteId","exemploTesteId"].forEach(k => pm.collectionVariables.unset(k)); pm.collectionVariables.set("nomeTeste", "Termo QA " + Date.now());'
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP esperado: 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Lista válida", function () {
+          const dados = pm.response.json();
+
+          pm.expect(dados).to.be.an("array");
+          pm.expect(dados.length).to.be.above(0);
+
+          dados.forEach(termo => {
+              pm.expect(termo).to.have.property("id");
+              pm.expect(termo).to.have.property("nome");
+              pm.expect(termo).to.have.property("significado");
+              pm.expect(termo).to.have.property("area");
+          });
+      });
+    language: text/javascript
+order: 1000

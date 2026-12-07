@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/termos/{{termoExistenteId}}"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP esperado: 200", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });
+      pm.test("Dados da resposta", () => { const j=pm.response.json(); pm.expect(String(j.id)).to.eql(pm.variables.get("termoExistenteId")); pm.expect(j.significado).to.be.a("string"); });
+    language: text/javascript
+order: 2000

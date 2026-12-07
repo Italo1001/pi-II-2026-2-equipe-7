@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "email-invalido",
+      "senha": ""
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: 'pm.test("HTTP esperado: 400", () => { pm.expect(pm.response.code).to.be.oneOf([400]); });'
+    language: text/javascript
+order: 3000
