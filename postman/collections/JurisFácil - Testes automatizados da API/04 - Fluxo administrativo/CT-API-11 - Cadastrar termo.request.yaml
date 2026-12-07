@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{baseUrl}}/termos"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "termo": "{{nomeTeste}}",
+      "significado": "Definição criada exclusivamente para teste automatizado.",
+      "categoriaId": {{categoriaId}},
+      "areaId": {{areaId}}
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const faltam = ["token"].filter(k => !pm.collectionVariables.get(k));
+      if (faltam.length) { console.error("Pré-requisito ausente: " + faltam.join(", ")); pm.execution.skipRequest(); }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP esperado: 201", () => { pm.expect(pm.response.code).to.be.oneOf([201]); });
+      pm.test("Dados da resposta", () => { const j=pm.response.json(); pm.expect(j.id).to.exist; pm.expect(j.termo).to.eql(pm.variables.get("nomeTeste")); });
+      if (pm.response.code >= 200 && pm.response.code < 300) { const j=pm.response.json(); if (j.id !== undefined && j.id !== null) pm.collectionVariables.set("termoTesteId", String(j.id)); }
+    language: text/javascript
+order: 1000

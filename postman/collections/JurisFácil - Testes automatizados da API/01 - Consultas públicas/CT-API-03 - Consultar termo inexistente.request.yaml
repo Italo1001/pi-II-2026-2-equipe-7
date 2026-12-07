@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/termos/{{idInexistente}}"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: 'pm.test("HTTP esperado: 404", () => { pm.expect(pm.response.code).to.be.oneOf([404]); });'
+    language: text/javascript
+order: 3000

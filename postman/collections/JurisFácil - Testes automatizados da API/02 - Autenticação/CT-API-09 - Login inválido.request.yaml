@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{adminEmail}}",
+      "senha": "senha-invalida-qa-987654"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: 'pm.test("HTTP esperado: 401", () => { pm.expect(pm.response.code).to.be.oneOf([401]); });'
+    language: text/javascript
+order: 2000

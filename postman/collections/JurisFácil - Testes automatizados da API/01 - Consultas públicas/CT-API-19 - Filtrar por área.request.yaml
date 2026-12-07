@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/areas/{{areaId}}/termos"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP esperado: 200", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });
+      pm.test("Lista válida", () => { const j=pm.response.json(); const a=j["termos"]; pm.expect(a).to.be.an("array");  });
+      pm.test("Dados da resposta", () => { const j=pm.response.json(); pm.expect(String(j.id)).to.eql(pm.variables.get("areaId")); });
+    language: text/javascript
+order: 9000

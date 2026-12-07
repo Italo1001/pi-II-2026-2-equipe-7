@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/categorias"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP esperado: 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Lista válida", function () {
+          const dados = pm.response.json();
+
+          pm.expect(dados).to.be.an("array");
+          pm.expect(dados.length).to.be.above(0);
+
+          dados.forEach(categoria => {
+              pm.expect(categoria).to.have.property("id");
+              pm.expect(categoria).to.have.property("nome");
+          });
+      });
+    language: text/javascript
+order: 6000

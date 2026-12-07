@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/termos/{{termoTesteId}}"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const faltam = ["termoTesteId", "token"].filter(k => !pm.collectionVariables.get(k));
+      if (faltam.length) { console.error("Pré-requisito ausente: " + faltam.join(", ")); pm.execution.skipRequest(); }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP esperado: 204", () => { pm.expect(pm.response.code).to.be.oneOf([204]); });
+      pm.test("Sem corpo de resposta", () => pm.expect(pm.response.text()).to.eql(""));
+      if (pm.response.code === 204) { pm.collectionVariables.unset("termoTesteId"); pm.collectionVariables.unset("exemploTesteId"); }
+    language: text/javascript
+order: 10000

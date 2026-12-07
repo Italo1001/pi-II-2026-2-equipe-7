@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/categorias/{{categoriaId}}/termos"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP esperado: 200", () => { pm.expect(pm.response.code).to.be.oneOf([200]); });
+      pm.test("Lista válida", () => { const j=pm.response.json(); const a=j["termos"]; pm.expect(a).to.be.an("array");  });
+      pm.test("Dados da resposta", () => { const j=pm.response.json(); pm.expect(String(j.categoria.id)).to.eql(pm.variables.get("categoriaId")); });
+    language: text/javascript
+order: 7000

@@ -1,0 +1,13 @@
+$kind: collection
+description: 25 cenários baseados no contrato_api.md. Execute na ordem, em banco de testes. Configure as variáveis antes de iniciar. IDs de teste são capturados das respostas. Requisições dependentes são ignoradas se faltarem pré-requisitos; isso não é aprovação. Se a exclusão falhar, limpe manualmente os registros QA. Não compartilhe credenciais ou tokens.
+variables:
+  baseUrl: http://localhost:8080
+  adminEmail: admin@jurisfacil.com
+  adminSenha: ""
+  termoExistenteId: "1"
+  buscaExistente: habeas
+  categoriaId: "1"
+  areaId: "1"
+  idInexistente: "2147483647"
+  nomeTeste: ""
+  token: ""

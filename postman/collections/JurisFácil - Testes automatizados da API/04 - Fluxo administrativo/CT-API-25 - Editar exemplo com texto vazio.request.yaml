@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/termos/{{termoTesteId}}/exemplos/{{exemploTesteId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "texto": ""
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const faltam = ["termoTesteId", "exemploTesteId", "token"].filter(k => !pm.collectionVariables.get(k));
+      if (faltam.length) { console.error("Pré-requisito ausente: " + faltam.join(", ")); pm.execution.skipRequest(); }
+    language: text/javascript
+  - type: afterResponse
+    code: 'pm.test("HTTP esperado: 400", () => { pm.expect(pm.response.code).to.be.oneOf([400]); });'
+    language: text/javascript
+order: 8000
