@@ -30,12 +30,14 @@ function readSession(data) {
     error.code = 'SESSION_EXPIRED';
     throw error;
   }
-  if (!Array.isArray(claims.roles) || !claims.roles.includes('ADMIN')) throw new Error();
+  // ADMIN: acesso completo. SENHA_PROVISORIA: só pode trocar a senha (o painel fica bloqueado).
+  if (!Array.isArray(claims.roles) || !(claims.roles.includes('ADMIN') || claims.roles.includes('SENHA_PROVISORIA'))) throw new Error();
+  const senhaProvisoria = !claims.roles.includes('ADMIN');
   if (data.administrador?.id == null || typeof data.administrador.nome !== 'string') throw new Error();
   if (claims.sub != null && String(data.administrador.id) !== String(claims.sub)) throw new Error();
-  const administrador = { id: data.administrador.id, nome: data.administrador.nome };
+  const administrador = { id: data.administrador.id, nome: data.administrador.nome, master: data.administrador.master === true };
   if (typeof data.administrador.email === 'string') administrador.email = data.administrador.email;
-  return { token: data.token, administrador, expiresAt };
+  return { token: data.token, administrador, expiresAt, senhaProvisoria };
 }
 
 function clearStoredSession() {
@@ -141,8 +143,9 @@ export function getAccessToken() {
 }
 
 export function safeAdminDestination(path) {
-  const allowed = ['/admin/previa', '/admin/previa/termos', '/admin/previa/termos/novo', '/admin/previa/areas', '/admin/previa/categorias'];
-  return allowed.includes(path) ? path : '/admin/previa';
+  const allowed = ['/admin/previa', '/admin/previa/termos', '/admin/previa/termos/novo', '/admin/previa/areas', '/admin/previa/aparencia', '/admin/previa/usuarios'];
+  if (allowed.includes(path) || /^\/admin\/previa\/termos\/[1-9]\d*\/editar$/.test(path ?? '')) return path;
+  return '/admin/previa';
 }
 
 if (typeof window !== 'undefined') {

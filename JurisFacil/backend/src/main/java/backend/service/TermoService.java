@@ -2,9 +2,12 @@ package backend.service;
 
 import java.util.List;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import backend.config.CacheConfig;
 import backend.dto.ExemploRequest;
 import backend.dto.ExemploResponse;
 import backend.dto.TermoRequest;
@@ -13,7 +16,7 @@ import backend.exception.RecursoNaoEncontradoException;
 import backend.model.Categoria;
 import backend.model.Exemplo;
 import backend.model.Termo;
-import backend.model.areaDireito;
+import backend.model.AreaDireito;
 import backend.repository.AreaDireitoRepository;
 import backend.repository.CategoriaRepository;
 import backend.repository.ExemploRepository;
@@ -21,6 +24,8 @@ import backend.repository.TermoRepository;
 
 @Service
 public class TermoService {
+
+    private static final int TAMANHO_MAXIMO_BUSCA = 150;
 
     private final TermoRepository termoRepository;
     private final CategoriaRepository categoriaRepository;
@@ -38,60 +43,98 @@ public class TermoService {
         this.exemploRepository = exemploRepository;
     }
 
+    /** Lista pública: somente termos ativos. */
+    @Cacheable(CacheConfig.TERMOS)
     public List<Termo> listarTermos() {
+        return termoRepository.findByAtivoTrue();
+    }
+
+    /** Detalhe público: um termo inativo responde como não encontrado. */
+    public Termo buscarPorId(Long id) throws RecursoNaoEncontradoException {
+        return termoRepository.findByIdAndAtivoTrue(id)
+                .orElseThrow(() -> naoEncontrado(id));
+    }
+
+    /** Exemplos de uso do termo, para a página pública. Termo inativo responde como não encontrado. */
+    @Transactional(readOnly = true)
+    public List<ExemploResponse> listarExemplosPublicos(Long id) throws RecursoNaoEncontradoException {
+        buscarPorId(id);
+        return exemploRepository.findByTermo_IdOrderByIdAsc(id).stream()
+                .map(e -> new ExemploResponse(e.getId(), id, e.getTexto()))
+                .toList();
+    }
+
+    /** Painel administrativo: todos os termos, ativos ou não. */
+    public List<Termo> listarTodos() {
         return termoRepository.findAll();
     }
 
-    public Termo buscarPorId(Long id) throws RecursoNaoEncontradoException {
+    /** Painel administrativo: busca o termo mesmo inativo. */
+    public Termo buscarQualquer(Long id) throws RecursoNaoEncontradoException {
         return termoRepository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException(
-                        "Termo não encontrado com id " + id));
+                .orElseThrow(() -> naoEncontrado(id));
+    }
+
+    @Transactional
+    @CacheEvict(cacheNames = {CacheConfig.TERMOS, CacheConfig.AREAS, CacheConfig.CATEGORIAS, CacheConfig.SITE}, allEntries = true)
+    public TermoResponse alterarAtivo(Long id, boolean ativo) throws RecursoNaoEncontradoException {
+        Termo termo = buscarQualquer(id);
+        termo.setAtivo(ativo);
+        return paraResponse(termoRepository.save(termo));
     }
 
     public List<Termo> pesquisarTermo(String busca) {
         if (busca == null || busca.trim().isEmpty()) {
             throw new IllegalArgumentException("O parâmetro 'q' não pode estar vazio.");
         }
+        if (busca.length() > TAMANHO_MAXIMO_BUSCA) {
+            throw new IllegalArgumentException("O parâmetro 'q' é longo demais.");
+        }
 
-        return termoRepository.findByNomeContainingIgnoreCase(busca.trim());
+        return termoRepository.findByAtivoTrueAndNomeContainingIgnoreCase(busca.trim());
     }
 
+    @Transactional
+    @CacheEvict(cacheNames = {CacheConfig.TERMOS, CacheConfig.AREAS, CacheConfig.CATEGORIAS, CacheConfig.SITE}, allEntries = true)
     public TermoResponse criar(TermoRequest request) throws RecursoNaoEncontradoException {
         Categoria categoria = buscarCategoria(request.categoriaId());
-        areaDireito area = buscarAreaDireito(request.areaId());
+        AreaDireito area = buscarAreaDireito(request.areaId());
 
         Termo termo = new Termo();
-        termo.setNome(request.termo().trim());
-        termo.setSignificado(request.significado().trim());
-        termo.setCategoria(categoria);
-        termo.setAreaDireito(area);
-
-        return paraResponse(termoRepository.save(termo));
-    }
-
-    public TermoResponse atualizar(Long id, TermoRequest request) throws RecursoNaoEncontradoException {
-        Termo termo = buscarPorId(id);
-        Categoria categoria = buscarCategoria(request.categoriaId());
-        areaDireito area = buscarAreaDireito(request.areaId());
-
-        termo.setNome(request.termo().trim());
-        termo.setSignificado(request.significado().trim());
-        termo.setCategoria(categoria);
-        termo.setAreaDireito(area);
+        preencher(termo, request, categoria, area);
+        termo.setAtivo(request.ativo() == null || request.ativo());
 
         return paraResponse(termoRepository.save(termo));
     }
 
     @Transactional
+    @CacheEvict(cacheNames = {CacheConfig.TERMOS, CacheConfig.AREAS, CacheConfig.CATEGORIAS, CacheConfig.SITE}, allEntries = true)
+    public TermoResponse atualizar(Long id, TermoRequest request) throws RecursoNaoEncontradoException {
+        Termo termo = buscarQualquer(id);
+        // Sem categoria no pedido, o termo mantém a que já tinha.
+        Categoria categoria = request.categoriaId() == null ? termo.getCategoria() : buscarCategoria(request.categoriaId());
+        AreaDireito area = buscarAreaDireito(request.areaId());
+
+        preencher(termo, request, categoria, area);
+        if (request.ativo() != null) {
+            termo.setAtivo(request.ativo());
+        }
+
+        return paraResponse(termoRepository.save(termo));
+    }
+
+    @Transactional
+    @CacheEvict(cacheNames = {CacheConfig.TERMOS, CacheConfig.AREAS, CacheConfig.CATEGORIAS, CacheConfig.SITE}, allEntries = true)
     public void excluir(Long id) throws RecursoNaoEncontradoException {
-        Termo termo = buscarPorId(id);
+        Termo termo = buscarQualquer(id);
         exemploRepository.deleteByTermoId(id);
         termoRepository.delete(termo);
     }
 
+    @Transactional
     public ExemploResponse adicionarExemplo(Long termoId, ExemploRequest request)
             throws RecursoNaoEncontradoException {
-        Termo termo = buscarPorId(termoId);
+        Termo termo = buscarQualquer(termoId);
         Exemplo exemplo = new Exemplo();
         exemplo.setTexto(request.texto().trim());
         exemplo.setTermo(termo);
@@ -103,7 +146,7 @@ public class TermoService {
     @Transactional
     public ExemploResponse atualizarExemplo(Long termoId, Long exemploId, ExemploRequest request)
             throws RecursoNaoEncontradoException {
-        buscarPorId(termoId);
+        buscarQualquer(termoId);
         Exemplo exemplo = exemploRepository.findByIdAndTermo_Id(exemploId, termoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Exemplo não encontrado para o termo informado"));
@@ -113,13 +156,38 @@ public class TermoService {
         return new ExemploResponse(atualizado.getId(), termoId, atualizado.getTexto());
     }
 
+    private static void preencher(Termo termo, TermoRequest request, Categoria categoria, AreaDireito area) {
+        termo.setNome(request.termo().trim());
+        termo.setSignificado(request.significado().trim());
+        termo.setExplicacaoClara(textoOpcional(request.explicacaoClara()));
+        termo.setFonte(textoOpcional(request.fonte()));
+        termo.setCategoria(categoria);
+        termo.setAreaDireito(area);
+    }
+
+    /** Campo opcional: vazio ou só espaços vira null. */
+    private static String textoOpcional(String valor) {
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+        return valor.trim();
+    }
+
+    private static RecursoNaoEncontradoException naoEncontrado(Long id) {
+        return new RecursoNaoEncontradoException("Termo não encontrado com id " + id);
+    }
+
+    /** Categoria é opcional: sem id, o termo fica sem categoria. */
     private Categoria buscarCategoria(Long id) throws RecursoNaoEncontradoException {
+        if (id == null) {
+            return null;
+        }
         return categoriaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Categoria não encontrada com id " + id));
     }
 
-    private areaDireito buscarAreaDireito(Long id) throws RecursoNaoEncontradoException {
+    private AreaDireito buscarAreaDireito(Long id) throws RecursoNaoEncontradoException {
         return areaDireitoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Área do Direito não encontrada com id " + id));
@@ -130,8 +198,11 @@ public class TermoService {
                 termo.getId(),
                 termo.getNome(),
                 termo.getSignificado(),
-                termo.getCategoria().getId(),
-                termo.getAreaDireito().getId());
+                termo.getExplicacaoClara(),
+                termo.getFonte(),
+                termo.getCategoriaId(),
+                termo.getAreaId(),
+                termo.isAtivo());
     }
 
 }

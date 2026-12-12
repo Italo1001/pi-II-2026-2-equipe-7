@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import RequestState from '../components/RequestState';
 import { requestMessages } from '../utils/requestMessages';
-import { listarTermos } from '../api/api';
+import { listarAreas, listarTermos, obterSite } from '../api/api';
 
 import Header from '../components/Header';
 import SearchHero from '../components/SearchHero';
@@ -32,6 +32,19 @@ export default function Home() {
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
+  // Imagens e descrições editáveis pelo painel; se falharem, a página usa as padrão.
+  const [aparencia, setAparencia] = useState({ areas: [], heroImagem: null });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    Promise.all([
+      listarAreas({ signal: controller.signal }).catch(() => []),
+      obterSite({ signal: controller.signal }).catch(() => null),
+    ]).then(([areas, site]) => {
+      if (!controller.signal.aborted) setAparencia({ areas, heroImagem: site?.heroImagemUrl ?? null });
+    });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -76,6 +89,7 @@ export default function Home() {
             terms={terms}
             query={query}
             setQuery={setQuery}
+            heroImagem={aparencia.heroImagem}
           />
 
           <AlphabetIndex terms={visibleTerms} />
@@ -99,6 +113,7 @@ export default function Home() {
 
           <CategoryLibrary
             terms={terms}
+            areas={aparencia.areas}
             onSelect={setCategory}
           />
         </>

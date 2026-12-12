@@ -1,9 +1,34 @@
 import { requestMessages } from '../utils/requestMessages';
 import { ArrowUpRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { agruparPorLetra } from '../utils/indice';
 
 export default function TermIndex({ terms }) {
-  const groups = [...new Set(terms.map((t) => t.letter))].sort();
+  const [cliques, setCliques] = useState({});
+  const groups = agruparPorLetra(terms, cliques);
+  // Depois de "Ver mais", o foco vai para o primeiro termo que apareceu (teclado e leitor de tela).
+  const [focar, setFocar] = useState(null);
+  const verMais = (letter, mostrados) => {
+    setCliques((atual) => ({ ...atual, [letter]: (atual[letter] ?? 0) + 1 }));
+    setFocar({ letter, ordem: mostrados });
+  };
+  // "Ver menos" volta a letra ao começo (até 3 termos) e traz a letra de volta à tela,
+  // já que a lista encolhe; o foco vai para o "Ver mais" dela.
+  const verMenos = (letter) => {
+    setCliques((atual) => ({ ...atual, [letter]: 0 }));
+    setFocar({ letter, recolhida: true });
+  };
+  useEffect(() => {
+    if (!focar) return;
+    const bloco = document.getElementById(`letra-${focar.letter}`);
+    if (focar.recolhida) {
+      if (bloco && bloco.getBoundingClientRect().top < 0) bloco.scrollIntoView({ block: 'start' });
+      bloco?.querySelector('[data-ver-mais]')?.focus({ preventScroll: true });
+      return;
+    }
+    bloco?.querySelector(`[data-ordem="${focar.ordem}"]`)?.focus({ preventScroll: true });
+  }, [focar]);
 
   return (
     <section
@@ -24,7 +49,7 @@ export default function TermIndex({ terms }) {
 
       <div className="space-y-20">
         {terms.length === 0 && <p role="status">{requestMessages.emptyCategory}</p>}
-        {groups.map((letter) => (
+        {groups.map(({ letter, visiveis, escondidos, podeRecolher }) => (
           <div
             id={`letra-${letter}`}
             key={letter}
@@ -35,11 +60,10 @@ export default function TermIndex({ terms }) {
             </div>
 
             <div className="lg:col-span-9">
-              {terms
-                .filter((t) => t.letter === letter)
-                .map((t) => (
+              {visiveis.map((t, ordem) => (
                   <Link
                     key={t.id}
+                    data-ordem={ordem}
                     to={`/termo/${t.slug}`}
                     className="group grid min-h-28 items-center gap-3 border-b border-[#D4D1CC] px-3 py-5 transition-colors hover:bg-[#EEEAE4] sm:grid-cols-[1fr_1.6fr_auto]"
                   >
@@ -47,13 +71,37 @@ export default function TermIndex({ terms }) {
                       {t.term}
                     </h3>
 
-                    <p className="text-sm leading-6 text-[#55585B]">
+                    {/* No máximo 2 linhas, com reticências; o texto completo está na página do termo. */}
+                    <p className="line-clamp-2 text-sm leading-6 text-[#55585B]">
                       {t.short_definition}
                     </p>
 
                     <ArrowUpRight className="text-[#8C7356] transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
                   </Link>
                 ))}
+
+              {escondidos > 0 && (
+                <button
+                  type="button"
+                  data-ver-mais
+                  onClick={() => verMais(letter, visiveis.length)}
+                  aria-label={`Ver mais termos com a letra ${letter}`}
+                  className="mt-4 px-3 py-2 text-xs font-semibold uppercase tracking-[.2em] text-[#8C7356] transition-colors duration-300 hover:text-[#1A1C1E]"
+                >
+                  Ver mais
+                </button>
+              )}
+
+              {podeRecolher && (
+                <button
+                  type="button"
+                  onClick={() => verMenos(letter)}
+                  aria-label={`Ver menos termos com a letra ${letter}`}
+                  className="mt-4 px-3 py-2 text-xs font-semibold uppercase tracking-[.2em] text-[#8C7356] transition-colors duration-300 hover:text-[#1A1C1E]"
+                >
+                  Ver menos
+                </button>
+              )}
             </div>
           </div>
         ))}
