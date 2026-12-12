@@ -14,8 +14,6 @@ public interface ExemploRepository extends JpaRepository<Exemplo, Long> {
 
     List<Exemplo> findByTermo_Id(Long termoId);
 
-    List<Exemplo> findByTermo_IdOrderByIdAsc(Long termoId);
-
     Optional<Exemplo> findByIdAndTermo_Id(Long id, Long termoId);
 
     @Modifying

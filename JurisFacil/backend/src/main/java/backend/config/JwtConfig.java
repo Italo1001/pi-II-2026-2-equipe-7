@@ -25,13 +25,6 @@ public class JwtConfig {
         if (keyBytes.length < 32) {
             throw new IllegalStateException("JWT_SECRET deve conter pelo menos 32 bytes.");
         }
-        // Barra valores de exemplo copiados do .env.example ou da documentação antiga.
-        String normalizado = secret.toLowerCase(java.util.Locale.ROOT);
-        if (secret.chars().distinct().count() < 10
-                || normalizado.startsWith("coloque_uma_chave")
-                || normalizado.startsWith("gere_com_openssl")) {
-            throw new IllegalStateException("JWT_SECRET parece um valor de exemplo. Gere um com: openssl rand -base64 48");
-        }
         return new SecretKeySpec(keyBytes, "HmacSHA256");
     }
 

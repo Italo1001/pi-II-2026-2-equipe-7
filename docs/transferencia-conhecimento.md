@@ -39,16 +39,11 @@ mvn clean package -DskipTests
 cd ..
 ```
 
-Copie `JurisFacil/.env.example` para `JurisFacil/.env` e preencha pelo menos:
+Crie `JurisFacil/.env` com uma chave JWT própria de pelo menos 32 bytes:
 
 ```env
-POSTGRES_PASSWORD=uma_senha_forte_para_o_banco_local
-JWT_SECRET=gere_com_openssl_rand_base64_48
-ADMIN_EMAIL=voce@exemplo.com
-ADMIN_PASSWORD=uma_senha_com_12_ou_mais_caracteres
+JWT_SECRET=coloque_uma_chave_longa_e_aleatoria
 ```
-
-O backend cria o primeiro administrador com `ADMIN_EMAIL`/`ADMIN_PASSWORD` ao iniciar (o `seed.sql` não cria nenhum). Nunca envie o `.env` ao GitHub.
 
 Na pasta `JurisFacil/`, execute:
 
@@ -57,11 +52,11 @@ docker compose up --build -d
 docker compose ps
 ```
 
-A aplicação web fica disponível em `http://localhost`. A API (porta `8080`) e o PostgreSQL (porta `5432`) ficam acessíveis apenas em `127.0.0.1`, não na rede. Para acompanhar o backend: `docker compose logs -f backend`. Para parar os serviços sem apagar o volume do banco: `docker compose down`. Evite `docker compose down -v` se precisar preservar os dados locais.
+A aplicação web fica disponível em `http://localhost`. A API é publicada na porta `8080` e o PostgreSQL na porta `5432`. Para acompanhar o backend: `docker compose logs -f backend`. Para parar os serviços sem apagar o volume do banco: `docker compose down`. Evite `docker compose down -v` se precisar preservar os dados locais.
 
 ## 6. Configurações importantes
 
-O Compose exige `JWT_SECRET` e `POSTGRES_PASSWORD` no `.env`. `JWT_EXPIRATION` possui padrão `PT1H`, e `CORS_ALLOWED_ORIGINS` possui valores locais padrão. O backend recusa um `JWT_SECRET` de exemplo. Para bancos já existentes, aplique os scripts de `JurisFacil/bancoDados/migracoes/`.
+O Compose define `JWT_SECRET` como obrigatório. `JWT_EXPIRATION` possui padrão `PT1H`, e `CORS_ALLOWED_ORIGINS` possui valores locais padrão. O banco local do Compose utiliza o banco `JurisFacil` e as credenciais `postgres`/`postgres`; essas credenciais são de desenvolvimento e não devem ser reutilizadas em produção.
 
 Não versionar o arquivo `.env`, segredos, tokens ou credenciais.
 
