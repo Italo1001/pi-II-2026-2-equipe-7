@@ -1,6 +1,8 @@
-name: Validar backend e FRONTEND 2
+name: Validar backend e frontend
 on:
   pull_request:
+    branches: [master]
+  push:
     branches: [master]
 permissions:
   contents: read
@@ -19,19 +21,37 @@ jobs:
       - name: Testar backend
         working-directory: JurisFacil/backend
         run: bash mvnw --batch-mode test
+  docker-backend:
+    # Garante que a imagem do Render (com o arquivo de classes pré-carregadas) continua sendo gerada.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerar a imagem do backend
+        run: docker build --progress=plain -t jurisfacil-backend JurisFacil/backend
+      - name: Conferir que o Java usa o arquivo de classes com a memória do Render
+        # Sobe a aplicação até ficar pronta (sem banco) com -Xshare:on: o Java falha em vez de ignorar o arquivo em silêncio.
+        run: >-
+          docker run --rm -e JWT_SECRET=ci-segredo-descartavel-0123456789-abcdefghij
+          -e JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k" -m 512m
+          --entrypoint java jurisfacil-backend
+          -Xshare:on -XX:SharedArchiveFile=/app/aplicacao/app.jsa -XX:TieredStopAtLevel=1
+          -Dspring.context.exit=onRefresh
+          -Dspring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access=false
+          -Dspring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
+          -jar /app/aplicacao/app.jar
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # Valida o código do próprio PR (antes estava fixo num commit antigo).
       - uses: actions/checkout@v4
-        with:
-          ref: 43c3dfaf504051ed90102b2ae1e7d3a66ee6b321
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '22'
           cache: npm
           cache-dependency-path: JurisFacil/frontend/package-lock.json
-      - name: Instalar e validar frontend do PR 156
+      - name: Instalar e validar frontend
         working-directory: JurisFacil/frontend
         run: |
           npm ci

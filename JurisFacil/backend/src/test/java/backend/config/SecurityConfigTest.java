@@ -1,6 +1,7 @@
 package backend.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -24,7 +25,7 @@ class SecurityConfigTest {
             List.of("https://jurisfacil.example.com", "http://localhost:5173"),
             cors.getAllowedOrigins()
         );
-        assertTrue(cors.getAllowCredentials());
+        assertFalse(cors.getAllowCredentials());
     }
 
     @Test

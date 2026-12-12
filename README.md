@@ -20,7 +20,6 @@ A plataforma foi pensada para pessoas que não possuem conhecimento técnico na 
 - [Transferência de conhecimento (KT)](./docs/transferencia-conhecimento.md)
 - [Conexão com o ambiente de produção](./docs/conexao-producao.md)
 - [Backup e restauração](./docs/backup-e-restauracao.md)
-- [Descrição Front](/docs/kt/frontend.md)
 
 
 ##  Funcionalidades
@@ -148,11 +147,23 @@ cd ..
 
 ### Configurar o ambiente
 
-Crie um arquivo `.env` na pasta `JurisFacil`, ao lado do `docker-compose.yml`, contendo:
+Copie `JurisFacil/.env.example` para `JurisFacil/.env` e preencha pelo menos:
 
 ```env
-JWT_SECRET=coloque_uma_chave_longa_e_aleatoria_com_pelo_menos_32_bytes
+POSTGRES_PASSWORD=uma_senha_forte_para_o_banco_local
+JWT_SECRET=gere_com_openssl_rand_base64_48
+ADMIN_EMAIL=voce@exemplo.com
+ADMIN_PASSWORD=uma_senha_com_12_ou_mais_caracteres
 ```
+
+O backend cria o primeiro administrador com `ADMIN_EMAIL`/`ADMIN_PASSWORD` ao iniciar (o `seed.sql` não cria nenhum). Nunca envie o `.env` ao GitHub.
+
+### Atualizando uma instalação antiga
+
+Se você já tinha subido o projeto antes desta versão:
+
+- O volume `postgres_data` foi criado com a senha `postgres`, e o Postgres ignora `POSTGRES_PASSWORD` quando o volume já existe. Use `POSTGRES_PASSWORD=postgres` no `.env` ou recrie o volume com `docker compose down -v` (apaga os dados locais).
+- Rode `JurisFacil/bancoDados/migracoes/001_seguranca_e_integridade.sql` no banco antigo (local e produção). Ele remove as contas de administrador que ainda usam a senha pública do seed antigo; crie um administrador novo com `ADMIN_EMAIL`/`ADMIN_PASSWORD`.
 
 ### Iniciar o sistema
 
@@ -163,7 +174,7 @@ docker compose up --build -d
 Acesse o sistema em:
 
 - Site: [http://localhost](http://localhost)
-- Backend: [http://localhost:8080](http://localhost:8080)
+- Backend: [http://localhost:8080](http://localhost:8080) (somente na própria máquina; o site acessa a API por `/api`)
 
 ### Parar o sistema
 

@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
+import PedirTermo from './PedirTermo';
 import { requestMessages } from '../utils/requestMessages';
-import { searchTerms } from '../utils/search';
+import { searchTerms, sugestoesDisponiveis } from '../utils/search';
 import { Search, ArrowRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 
-const HERO_IMAGE =
+// Imagem usada enquanto nenhuma for enviada pelo painel (Aparência do site).
+export const HERO_IMAGEM_PADRAO =
   'https://media.base44.com/images/public/6a9dbf9701f9692e2db31f20/25debe244_generated_05d020d6.jpg';
 
-export default function SearchHero({ terms, query, setQuery }) {
+export default function SearchHero({ terms, query, setQuery, heroImagem }) {
   const [activeIndex, setActiveIndex] = useState(-1);
   const [open, setOpen] = useState(false);
 
@@ -17,12 +19,8 @@ export default function SearchHero({ terms, query, setQuery }) {
   const navigate = useNavigate();
 
   const results = searchTerms(terms, query);
+  const sugestoes = sugestoesDisponiveis(terms, ['Habeas corpus', 'Dano moral', 'Preclusão', 'Usucapião', 'Data venia']);
   const visible = open && Boolean(query.trim());
-
-  // Reseta o índice destacado sempre que o texto da busca mudar
-  useEffect(() => {
-    setActiveIndex(-1);
-  }, [query]);
 
   // Faz o scroll acompanhar o item selecionado pelas setas
   useEffect(() => {
@@ -74,8 +72,21 @@ export default function SearchHero({ terms, query, setQuery }) {
     }
   }
 
+  // Enter ou lupa: abre o termo destacado ou, sem destaque, o primeiro resultado.
+  function pesquisar(event) {
+    event.preventDefault();
+    const alvo = results[activeIndex >= 0 ? activeIndex : 0];
+    if (query.trim() && alvo) {
+      handleSelectTerm(alvo);
+      return;
+    }
+    setOpen(true);
+    inputRef.current?.focus({ preventScroll: true });
+  }
+
   function handleSuggestionClick(suggestion) {
     setQuery(suggestion);
+    setActiveIndex(-1);
     setOpen(true);
     inputRef.current?.focus({ preventScroll: true });
   }
@@ -83,17 +94,18 @@ export default function SearchHero({ terms, query, setQuery }) {
   return (
     <section
       id="buscar"
-      className="relative flex min-h-screen items-center overflow-hidden border-b border-[#D4D1CC] pt-20"
+      className="relative flex min-h-screen items-center border-b border-[#D4D1CC] pt-20"
     >
-      <img
-        src={HERO_IMAGE}
-        alt="Textura de papel marfim sob luz natural"
-        className="absolute inset-0 h-full w-full object-cover opacity-25"
-      />
-
-      <div className="absolute inset-y-0 left-[8.33%] border-l border-[#D4D1CC]/60" />
-
-      <div className="absolute inset-y-0 right-[8.33%] border-r border-[#D4D1CC]/60" />
+      {/* Só a imagem fica presa na área do topo; a lista de resultados pode passar por cima do resto da página. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <img
+          src={heroImagem || HERO_IMAGEM_PADRAO}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover opacity-25"
+        />
+        <div className="absolute inset-y-0 left-[8.33%] border-l border-[#D4D1CC]/60" />
+        <div className="absolute inset-y-0 right-[8.33%] border-r border-[#D4D1CC]/60" />
+      </div>
 
       <div className="relative mx-auto w-full max-w-5xl px-6 text-center">
         <p className="mb-7 text-xs font-semibold uppercase tracking-[.28em] text-[#8C7356]">
@@ -120,14 +132,26 @@ export default function SearchHero({ terms, query, setQuery }) {
               setActiveIndex(-1);
             }
           }}
-          className="relative mx-auto mt-12 max-w-3xl text-left"
+          className="relative z-40 mx-auto mt-12 max-w-3xl text-left"
         >
           <label htmlFor="term-search" className="sr-only">
             Qual termo vamos esclarecer hoje?
           </label>
 
-          <div className="flex items-center border-b-2 border-[#1A1C1E] bg-[#F9F8F6]/90 px-1 focus-within:border-[#8C7356] focus-within:ring-2 focus-within:ring-[#8C7356]/20">
-            <Search className="mx-4 text-[#8C7356]" />
+          {/* Uma só caixa, com a mesma borda dos quatro lados, envolvendo o campo e a lupa. */}
+          <form
+            role="search"
+            aria-label="Busca de termos"
+            onSubmit={pesquisar}
+            className="caixa-busca flex items-center border border-[#1A1C1E]/70 bg-[#F9F8F6]/95 shadow-[0_10px_30px_rgba(26,28,30,0.08)] transition-[border-color,box-shadow] duration-300 focus-within:border-[#8C7356] focus-within:shadow-[0_0_0_1px_#8C7356,0_10px_30px_rgba(26,28,30,0.1)]"
+          >
+            <button
+              type="submit"
+              aria-label="Pesquisar"
+              className="grid h-20 w-16 shrink-0 place-items-center text-[#8C7356] transition-colors hover:text-[#1A1C1E] focus-visible:bg-[#EEEAE4]"
+            >
+              <Search aria-hidden="true" />
+            </button>
 
             <input
               ref={inputRef}
@@ -138,6 +162,7 @@ export default function SearchHero({ terms, query, setQuery }) {
               onFocus={() => setOpen(true)}
               onChange={(e) => {
                 setQuery(e.target.value);
+                setActiveIndex(-1);
                 setOpen(true);
               }}
               aria-activedescendant={
@@ -146,14 +171,14 @@ export default function SearchHero({ terms, query, setQuery }) {
                   : undefined
               }
               placeholder="Qual termo vamos esclarecer hoje?"
-              className="h-20 w-full bg-transparent text-lg outline-none placeholder:text-[#696969] sm:text-xl"
+              className="h-20 w-full bg-transparent pr-5 text-lg outline-none placeholder:text-[#696969] focus-visible:outline-none sm:text-xl"
             />
-          </div>
+          </form>
 
           {visible && (
             <div
               role="listbox"
-              className="absolute z-20 mt-2 max-h-80 w-full overflow-y-auto border border-[#D4D1CC] bg-[#F9F8F6] p-2 shadow-2xl"
+              className="absolute z-40 mt-2 max-h-80 w-full overflow-y-auto border border-[#D4D1CC] bg-[#F9F8F6] p-2 shadow-2xl"
             >
               {results.length ? (
                 results.map((t, index) => {
@@ -195,43 +220,34 @@ export default function SearchHero({ terms, query, setQuery }) {
                   );
                 })
               ) : (
-                <p role="status" className="p-5 text-[#696969]">
-                  {requestMessages.emptySearch}
-                </p>
+                <>
+                  <p role="status" className="p-5 text-[#696969]">
+                    {requestMessages.emptySearch}
+                  </p>
+                  <PedirTermo termo={query} />
+                </>
               )}
             </div>
           )}
         </div>
 
-        <p className="mt-5 text-sm text-[#696969]">
-          Experimente:{' '}
-
-          <button
-            type="button"
-            onClick={() => handleSuggestionClick('Habeas corpus')}
-            className="underline decoration-[#8C7356] underline-offset-4"
-          >
-            Habeas corpus
-          </button>
-          ,{' '}
-
-          <button
-            type="button"
-            onClick={() => handleSuggestionClick('Liminar')}
-            className="underline decoration-[#8C7356] underline-offset-4"
-          >
-            Liminar
-          </button>{' '}
-          ou{' '}
-
-          <button
-            type="button"
-            onClick={() => handleSuggestionClick('Jurisprudência')}
-            className="underline decoration-[#8C7356] underline-offset-4"
-          >
-            Jurisprudência
-          </button>
-        </p>
+        {sugestoes.length > 0 && (
+          <p className="mt-5 text-sm text-[#696969]">
+            Experimente:{' '}
+            {sugestoes.map((sugestao, indice) => (
+              <span key={sugestao}>
+                {indice > 0 && (indice === sugestoes.length - 1 ? ' ou ' : ', ')}
+                <button
+                  type="button"
+                  onClick={() => handleSuggestionClick(sugestao)}
+                  className="underline decoration-[#8C7356] underline-offset-4"
+                >
+                  {sugestao}
+                </button>
+              </span>
+            ))}
+          </p>
+        )}
       </div>
     </section>
   );
