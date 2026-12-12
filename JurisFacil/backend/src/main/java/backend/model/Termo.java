@@ -19,28 +19,34 @@ public class Termo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "nome")
+    @Column(name = "nome", nullable = false, length = 150)
     private String nome;
 
-    @Column(name = "definicao_tecnica", columnDefinition = "TEXT")
+    @Column(name = "definicao_tecnica", nullable = false, columnDefinition = "TEXT")
     private String significado;
 
-   @ManyToOne
-   @JoinColumn(name = "area_direito_id")
-   private areaDireito area;
+    // A coluna foi criada sem aspas no schema.sql, por isso o PostgreSQL a guarda em minúsculas.
+    @Column(name = "explicacaoclara", columnDefinition = "TEXT")
+    private String explicacaoClara;
 
-   @ManyToOne
-   @JoinColumn(name = "categoria_id")
-   private Categoria categoria;
+    @Column(name = "fonte", length = 255)
+    private String fonte;
+
+    // Termos inativos não aparecem nas rotas públicas.
+    @Column(name = "ativo", nullable = false)
+    private boolean ativo = true;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "area_direito_id", nullable = false)
+    private AreaDireito area;
+
+    // Opcional desde que o painel passou a usar só as áreas do Direito (migração 006).
+    @ManyToOne
+    @JoinColumn(name = "categoria_id")
+    private Categoria categoria;
 
     public Termo() {
     }
-
-    public Termo(Long id, String nome, String significado, String area) {
-    this.id = id;
-    this.nome = nome;
-    this.significado = significado;
-}
 
     public Long getId() {
         return id;
@@ -54,11 +60,33 @@ public class Termo {
         return significado;
     }
 
+    public String getExplicacaoClara() {
+        return explicacaoClara;
+    }
+
+    public String getFonte() {
+        return fonte;
+    }
+
+    public boolean isAtivo() {
+        return ativo;
+    }
+
+    public void setAtivo(boolean ativo) {
+        this.ativo = ativo;
+    }
+
+    // Identificadores usados pelo formulário de edição do painel.
+    public Long getAreaId() {
+        return area != null ? area.getId() : null;
+    }
+
+    public Long getCategoriaId() {
+        return categoria != null ? categoria.getId() : null;
+    }
+
     public String getArea() {
-        if (area!= null) {
-            return area.getNome();
-        }
-        return null;
+        return area != null ? area.getNome() : null;
     }
 
     public void setId(Long id) {
@@ -73,6 +101,14 @@ public class Termo {
         this.significado = significado;
     }
 
+    public void setExplicacaoClara(String explicacaoClara) {
+        this.explicacaoClara = explicacaoClara;
+    }
+
+    public void setFonte(String fonte) {
+        this.fonte = fonte;
+    }
+
     @JsonIgnore
     public Categoria getCategoria() {
         return categoria;
@@ -81,13 +117,13 @@ public class Termo {
     public void setCategoria(Categoria categoria) {
         this.categoria = categoria;
     }
-    
+
     @JsonIgnore
-    public areaDireito getAreaDireito() {
+    public AreaDireito getAreaDireito() {
         return area;
     }
 
-    public void setAreaDireito(areaDireito areaDireito) {
-        this.area= areaDireito;
+    public void setAreaDireito(AreaDireito areaDireito) {
+        this.area = areaDireito;
     }
 }

@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import backend.dto.AtivoRequest;
 import backend.dto.ExemploRequest;
 import backend.dto.ExemploResponse;
 import backend.dto.TermoRequest;
@@ -52,6 +54,12 @@ public class TermoController {
         return termoService.buscarPorId(id);
     }
 
+    // Exemplos de uso mostrados na página do termo (público)
+    @GetMapping("/{id}/exemplos")
+    public List<ExemploResponse> listarExemplos(@PathVariable Long id) throws RecursoNaoEncontradoException {
+        return termoService.listarExemplosPublicos(id);
+    }
+
     // Rota 07 - Cadastrar termo
     @PostMapping
     public ResponseEntity<TermoResponse> criarTermo(@Valid @RequestBody TermoRequest request) throws RecursoNaoEncontradoException {
@@ -69,6 +77,14 @@ public class TermoController {
     public ResponseEntity<Void> excluirTermo(@PathVariable Long id) throws RecursoNaoEncontradoException {
         termoService.excluir(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // Ativar ou desativar termo (somente administradores)
+    @PatchMapping("/{id}/ativo")
+    public ResponseEntity<TermoResponse> alterarAtivo(
+            @PathVariable Long id,
+            @Valid @RequestBody AtivoRequest request) throws RecursoNaoEncontradoException {
+        return ResponseEntity.ok(termoService.alterarAtivo(id, request.ativo()));
     }
 
     // Rota 10 - Cadastrar exemplo

@@ -110,9 +110,9 @@ docker compose down -v
 
 **Observações importantes sobre a configuração atual:**
 
-- O `docker-compose.yml` define diretamente o usuário e a senha do PostgreSQL como `postgres`.
-- As portas do Compose estão fixadas em `80`, `8080` e `5432`; as variáveis `FRONTEND_PORT`, `BACKEND_PORT` e `POSTGRES_PORT` do modelo ainda não são utilizadas nesse arquivo.
-- O Compose utiliza `JWT_SECRET`, `JWT_EXPIRATION` e `CORS_ALLOWED_ORIGINS`.
+- A senha do PostgreSQL vem de `POSTGRES_PASSWORD` no `.env` (obrigatória).
+- As portas vêm de `FRONTEND_PORT`, `BACKEND_PORT` e `POSTGRES_PORT`; backend e banco só escutam em `127.0.0.1`.
+- O Compose utiliza `JWT_SECRET`, `JWT_EXPIRATION`, `CORS_ALLOWED_ORIGINS` e `ADMIN_EMAIL`/`ADMIN_NOME`/`ADMIN_PASSWORD`.
 - O backend recebe essas configurações por meio do `application.properties`.
 - Em produção, devem ser utilizadas credenciais fortes e uma chave JWT exclusiva e segura.
 
@@ -267,11 +267,9 @@ Para encerrar a visualização em tempo real, pressionar `Ctrl + C`. Isso não e
 
 Atualmente, o sistema possui apenas o perfil administrativo `ADMIN`.
 
-Os administradores iniciais são inseridos pelo arquivo:
+O `bancoDados/seed.sql` não cria administradores. O primeiro é criado pelo backend ao iniciar, a partir de `ADMIN_EMAIL`, `ADMIN_NOME` e `ADMIN_PASSWORD` (de 12 a 72 caracteres), somente se o e-mail ainda não existir.
 
-`bancoDados/seed.sql`
-
-O arquivo contém os registros iniciais com senhas armazenadas em hashes BCrypt.
+O login bloqueia temporariamente (HTTP 429), numa janela de 15 minutos, depois de 5 tentativas para o mesmo e-mail a partir do mesmo IP, 20 tentativas de um mesmo IP ou 50 tentativas para o mesmo e-mail no total. Logins bem-sucedidos não contam. O contador fica na memória do backend e zera quando ele reinicia.
 
 Não existe atualmente uma rota específica de cadastro de administradores na API. A criação de novos administradores exige procedimento controlado diretamente no banco de dados.
 

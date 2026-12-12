@@ -14,7 +14,7 @@ export default function Header() {
   ];
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-[#D4D1CC]/80 bg-[#F9F8F6]/95 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-[#D4D1CC]/80 bg-[#F9F8F6]/95 shadow-[0_2px_18px_rgba(26,28,30,0.06)] backdrop-blur-md">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-3 sm:gap-5 sm:px-6 lg:px-10">
         <Link
           to="/"
