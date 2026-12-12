@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
-import PedirTermo from './PedirTermo';
 import RequestState from './RequestState';
 import { requestMessages } from '../utils/requestMessages';
 import { pesquisarTermo } from '../api/api';
@@ -37,6 +36,10 @@ export default function HeaderSearch() {
   const loading = Boolean(search) && !current;
   const results = current ? response.results : [];
   const error = current ? response.error : '';
+
+  useEffect(() => {
+    setActiveIndex(-1);
+  }, [search]);
 
   useEffect(() => {
     if (activeIndex >= 0 && itemRefs.current[activeIndex]) {
@@ -177,8 +180,7 @@ export default function HeaderSearch() {
         role="search"
         aria-label="Busca no cabeçalho"
         onSubmit={submit}
-        // Uma só caixa, com a mesma borda dos quatro lados, envolvendo o campo e a lupa.
-        className="caixa-busca flex h-12 border border-[#D4D1CC] bg-white/60 transition-[border-color,box-shadow] duration-300 focus-within:border-[#8C7356] focus-within:shadow-[0_0_0_1px_#8C7356]"
+        className="flex h-12 border border-[#D4D1CC] bg-white/60 focus-within:border-[#8C7356]"
       >
         <label htmlFor={id} className="sr-only">
           Pesquisar termo no cabeçalho
@@ -200,7 +202,6 @@ export default function HeaderSearch() {
           onFocus={() => setOpen(true)}
           onChange={(event) => {
             setQuery(event.target.value);
-            setActiveIndex(-1);
             setOpen(true);
           }}
           className="min-w-0 w-full bg-transparent px-3 text-sm outline-none"
@@ -209,7 +210,7 @@ export default function HeaderSearch() {
         <button
           type="submit"
           aria-label="Pesquisar no cabeçalho"
-          className="grid min-w-12 place-items-center text-[#55585B] transition-colors hover:bg-[#EEEAE4] hover:text-[#1A1C1E] focus-visible:bg-[#EEEAE4]"
+          className="grid min-w-12 place-items-center border-l border-[#D4D1CC] hover:bg-[#EEEAE4]"
         >
           <Search size={18} aria-hidden="true" />
         </button>
@@ -287,12 +288,9 @@ export default function HeaderSearch() {
                 })}
               </ul>
             ) : (
-              <>
-                <p role="status" className="p-5 text-sm text-[#55585B]">
-                  {requestMessages.emptySearch}
-                </p>
-                <PedirTermo termo={query} />
-              </>
+              <p role="status" className="p-5 text-sm text-[#55585B]">
+                {requestMessages.emptySearch}
+              </p>
             )
           )}
         </section>

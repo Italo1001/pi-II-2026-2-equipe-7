@@ -1,7 +1,5 @@
 package backend.model;
 
-import java.time.Instant;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.Column;
@@ -28,19 +26,6 @@ public class Administrador {
     @JsonIgnore
     @Column(nullable = false, length = 255)
     private String senha;
-
-    // O master não pode ser removido e é o único que redefine senhas e remove usuários.
-    @Column(nullable = false)
-    private boolean master;
-
-    // Senha provisória: o próximo login só permite trocar a senha.
-    @Column(name = "trocar_senha", nullable = false)
-    private boolean trocarSenha;
-
-    // Tokens emitidos antes deste instante deixam de valer.
-    @JsonIgnore
-    @Column(name = "senha_alterada_em")
-    private Instant senhaAlteradaEm;
 
     public Administrador() {
     }
@@ -75,29 +60,5 @@ public class Administrador {
 
     public void setSenha(String senha) {
         this.senha = senha;
-    }
-
-    public boolean isMaster() {
-        return master;
-    }
-
-    public void setMaster(boolean master) {
-        this.master = master;
-    }
-
-    public boolean isTrocarSenha() {
-        return trocarSenha;
-    }
-
-    public void setTrocarSenha(boolean trocarSenha) {
-        this.trocarSenha = trocarSenha;
-    }
-
-    public Instant getSenhaAlteradaEm() {
-        return senhaAlteradaEm;
-    }
-
-    public void setSenhaAlteradaEm(Instant senhaAlteradaEm) {
-        this.senhaAlteradaEm = senhaAlteradaEm;
     }
 }

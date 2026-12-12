@@ -19,10 +19,6 @@ export default function Footer() {
             Democratizamos o entendimento jurídico com definições claras,
             contexto e exemplos práticos.
           </p>
-
-          <p className="mt-4 max-w-md text-sm leading-6 text-[#55585B]">
-            Conteúdo educativo. Não substitui orientação jurídica profissional.
-          </p>
         </div>
 
         <div className="lg:col-span-3">
@@ -50,16 +46,18 @@ export default function Footer() {
             Importante
           </p>
 
-          <Link to="/admin/login" className="block min-h-10 text-sm transition-colors hover:text-[#8C7356]">Acesso administrativo</Link>
+          <Link to="/admin/login" className="mb-4 inline-flex min-h-10 items-center text-sm underline">Acesso administrativo</Link>
+
+          <p className="text-sm leading-6 text-[#55585B]">
+            Conteúdo educativo. Não substitui orientação jurídica profissional.
+          </p>
         </div>
       </div>
 
       <div className="border-t border-[#D4D1CC]">
-        {/* Três partes: crédito à esquerda, autoria no centro e o lema à direita. */}
-        <div className="mx-auto grid max-w-7xl gap-3 px-6 py-6 text-center text-xs text-[#696969] sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:text-left lg:px-10">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-3 px-6 py-6 text-xs text-[#696969] sm:flex-row lg:px-10">
           <span>© 2026 JurisFácil</span>
-          <span className="sm:text-center">Desenvolvido por alunos da UFC em parceria com a FPJ</span>
-          <span className="sm:text-right">Direito claro para todos.</span>
+          <span>Direito claro para todos.</span>
         </div>
       </div>
     </footer>

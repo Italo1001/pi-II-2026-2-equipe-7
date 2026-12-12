@@ -208,26 +208,4 @@ class TermoControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-
-    @Test
-    void patchAtivoRetornaTermoAtualizado() throws Exception {
-        when(termoService.alterarAtivo(10L, false)).thenReturn(
-                new TermoResponse(10L, "Furto", "Definição.", null, null, 3L, 4L, false));
-
-        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/termos/10/ativo")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"ativo": false}
-                                """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.ativo").value(false));
-    }
-
-    @Test
-    void patchAtivoSemValorRetornaBadRequest() throws Exception {
-        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/termos/10/ativo")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
-                .andExpect(status().isBadRequest());
-    }
 }

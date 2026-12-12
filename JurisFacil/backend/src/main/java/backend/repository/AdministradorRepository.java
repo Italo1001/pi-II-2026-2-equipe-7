@@ -8,8 +8,4 @@ import backend.model.Administrador;
 
 public interface AdministradorRepository extends JpaRepository<Administrador, Long> {
     Optional<Administrador> findByEmailIgnoreCase(String email);
-
-    boolean existsByMasterTrue();
-
-    Optional<Administrador> findFirstByMasterTrueOrderByIdAsc();
 }

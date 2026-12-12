@@ -5,7 +5,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { validateLogin } from '../utils/validateLogin';
 
-import { autenticar } from '../api/api';
+import { realizarLogin } from '../api/api';
 import { startSession, safeAdminDestination } from '../auth/session';
 import useSession from '../auth/useSession';
 import { getRequestMessage, requestMessages } from '../utils/requestMessages';
@@ -37,12 +37,11 @@ export default function AdminLogin() {
     request.current = controller;
     setLoading(true);
     try {
-      const data = await autenticar(form.get('email'), form.get('password'), { signal: controller.signal });
+      const data = await realizarLogin(form.get('email'), form.get('password'), { signal: controller.signal });
       if (controller.signal.aborted) return;
       startSession(data);
-      const proximo = data.trocarSenha ? '/admin/trocar-senha' : destination;
       if (passwordRef.current) passwordRef.current.value = '';
-      navigate(proximo, { replace: true });
+      navigate(destination, { replace: true });
     } catch (error) {
       if (!controller.signal.aborted) {
         setMessage(error.status === 401 ? requestMessages.invalidCredentials : getRequestMessage(error));
@@ -54,7 +53,7 @@ export default function AdminLogin() {
     }
   }
 
-  if (session) return <Navigate to={session.senhaProvisoria ? '/admin/trocar-senha' : destination} replace />;
+  if (session) return <Navigate to={destination} replace />;
   const notice = reason === 'expired' ? requestMessages.sessionExpired
     : reason === 'invalid' ? requestMessages.sessionInvalid
     : reason === 'storageUnavailable' ? requestMessages.storageUnavailable

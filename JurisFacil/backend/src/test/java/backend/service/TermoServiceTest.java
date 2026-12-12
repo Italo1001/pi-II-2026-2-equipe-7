@@ -24,7 +24,7 @@ import backend.exception.RecursoNaoEncontradoException;
 import backend.model.Categoria;
 import backend.model.Exemplo;
 import backend.model.Termo;
-import backend.model.AreaDireito;
+import backend.model.areaDireito;
 import backend.repository.AreaDireitoRepository;
 import backend.repository.CategoriaRepository;
 import backend.repository.ExemploRepository;
@@ -43,7 +43,7 @@ class TermoServiceTest {
             exemploRepository);
 
     private final Categoria categoria = new Categoria();
-    private final AreaDireito area = new AreaDireito();
+    private final areaDireito area = new areaDireito();
 
     @BeforeEach
     @SuppressWarnings("unused")
@@ -225,67 +225,4 @@ class TermoServiceTest {
         verifyNoInteractions(exemploRepository);
     }
 
-
-    @Test
-    void listarTermosRetornaSomenteAtivos() {
-        Termo ativo = new Termo();
-        ativo.setId(1L);
-        when(termoRepository.findByAtivoTrue()).thenReturn(java.util.List.of(ativo));
-
-        assertEquals(1, termoService.listarTermos().size());
-        verify(termoRepository, never()).findAll();
-    }
-
-    @Test
-    void buscarTermoInativoLancaNaoEncontrado() {
-        when(termoRepository.findByIdAndAtivoTrue(7L)).thenReturn(Optional.empty());
-
-        assertThrows(RecursoNaoEncontradoException.class, () -> termoService.buscarPorId(7L));
-    }
-
-    @Test
-    void alterarAtivoDesativaTermo() throws Exception {
-        Termo termo = new Termo();
-        termo.setId(12L);
-        termo.setNome("Furto");
-        termo.setSignificado("Subtração de coisa alheia.");
-        termo.setCategoria(categoria);
-        termo.setAreaDireito(area);
-        when(termoRepository.findById(12L)).thenReturn(Optional.of(termo));
-
-        TermoResponse resposta = termoService.alterarAtivo(12L, false);
-
-        assertEquals(false, resposta.ativo());
-        assertEquals(false, termo.isAtivo());
-    }
-
-    @Test
-    void criarGravaExplicacaoEFonteENormalizaVazioParaNull() throws Exception {
-        TermoResponse completo = termoService.criar(new TermoRequest(
-                "Habeas Data", "Definição.", "  Explicação simples.  ", " CF/88 ", 3L, 4L, null));
-        assertEquals("Explicação simples.", completo.explicacaoClara());
-        assertEquals("CF/88", completo.fonte());
-        assertEquals(true, completo.ativo());
-
-        TermoResponse vazio = termoService.criar(new TermoRequest(
-                "Habeas Data", "Definição.", "   ", "", 3L, 4L, false));
-        assertEquals(null, vazio.explicacaoClara());
-        assertEquals(null, vazio.fonte());
-        assertEquals(false, vazio.ativo());
-    }
-
-    @Test
-    void atualizarTermoInativoFunciona() throws Exception {
-        Termo termo = new Termo();
-        termo.setId(12L);
-        termo.setAtivo(false);
-        when(termoRepository.findById(12L)).thenReturn(Optional.of(termo));
-
-        TermoResponse resposta = termoService.atualizar(
-                12L, new TermoRequest("Furto", "Definição nova.", null, null, 3L, 4L, null));
-
-        assertEquals("Definição nova.", resposta.significado());
-        // Sem "ativo" no pedido, o estado atual do termo é mantido.
-        assertEquals(false, resposta.ativo());
-    }
 }

@@ -1,9 +1,3 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { proximaPosicao } from '../utils/carrossel';
-
-const INTERVALO_MS = 5000;
-
 
 const illustrations = [
   [
@@ -28,59 +22,18 @@ const illustrations = [
   ],
 ];
 
-// Textos e imagens padrão, usados quando a área não tem descrição ou imagem cadastrada no painel.
-export default function CategoryLibrary({ terms, areas = [], onSelect }) {
-  const faixa = useRef(null);
-  const pausado = useRef(false);
-  const pularProxima = useRef(false);
-
-  // Anda um cartão por vez, com rolagem suave, e dá a volta no fim.
-  const mover = useCallback((direcao) => {
-    const el = faixa.current;
-    if (!el) return;
-    const cartao = el.firstElementChild;
-    const passo = cartao ? cartao.getBoundingClientRect().width + 20 : el.clientWidth;
-    const maximo = el.scrollWidth - el.clientWidth;
-    el.scrollTo({ left: proximaPosicao(el.scrollLeft, passo, maximo, direcao), behavior: 'smooth' });
-  }, []);
-
-  // Depois de um clique nas setas, a próxima troca automática é pulada.
-  const anterior = useCallback(() => {
-    pularProxima.current = true;
-    mover(-1);
-  }, [mover]);
-  const proxima = useCallback(() => {
-    pularProxima.current = true;
-    mover(1);
-  }, [mover]);
-
-  // Troca sozinho a cada 5 s. Pausa com o mouse ou o foco do teclado em cima, com a aba escondida,
-  // logo depois de um clique nas setas, e não anda para quem pediu "reduzir movimento".
-  useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const id = setInterval(() => {
-      if (pularProxima.current) {
-        pularProxima.current = false;
-        return;
-      }
-      if (pausado.current || document.hidden) return;
-      mover(1);
-    }, INTERVALO_MS);
-    return () => clearInterval(id);
-  }, [mover]);
-
+export default function CategoryLibrary({ terms, onSelect }) {
   const categories = [
     ...new Set(terms.map(term => term.category).filter(Boolean)),
   ]
     .sort()
     .map(name => {
       const illustration = illustrations.find(item => item[0] === name);
-      const area = areas.find(item => item.nome === name);
 
       return [
         name,
-        area?.descricao || illustration?.[1] || 'Consulte os termos desta área.',
-        area?.imagemUrl || illustration?.[2] || illustrations[0][2],
+        illustration?.[1] ?? 'Consulte os termos desta área.',
+        illustration?.[2] ?? illustrations[0][2],
       ];
     });
 
@@ -107,26 +60,17 @@ export default function CategoryLibrary({ terms, areas = [], onSelect }) {
           </p>
         </div>
 
-        <div
-          className="group/carrossel relative"
-          aria-roledescription="carrossel"
-          aria-label="Áreas do Direito"
-          onMouseEnter={() => { pausado.current = true; }}
-          onMouseLeave={() => { pausado.current = false; }}
-          onFocus={() => { pausado.current = true; }}
-          onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) pausado.current = false; }}
-        >
-        <div ref={faixa} className="faixa-areas flex snap-x snap-mandatory gap-5 overflow-x-auto">
+        <div className="flex snap-x gap-5 overflow-x-auto pb-5">
           {categories.map(([name, desc, image], i) => (
             <a
               key={name}
               href="#dicionario"
               onClick={() => onSelect(name)}
-              className="group relative min-w-[82%] snap-start overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-[#B99A76] sm:min-w-[45%] lg:min-w-[31%]"
+              className="group relative min-w-[82%] snap-start overflow-hidden sm:min-w-[45%] lg:min-w-[31%]"
             >
               <img
                 src={image}
-                alt={`Imagem ilustrativa de ${name}`}
+                alt={`Arquitetura representando ${name}`}
                 className="h-[430px] w-full object-cover opacity-70 transition duration-700 group-hover:scale-105 group-hover:opacity-90"
               />
 
@@ -143,18 +87,6 @@ export default function CategoryLibrary({ terms, areas = [], onSelect }) {
               </div>
             </a>
           ))}
-        </div>
-
-        {categories.length > 1 && (
-          <>
-            <button type="button" aria-label="Área anterior" onClick={anterior} className="left-3 absolute top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/30 text-white/80 opacity-60 backdrop-blur-sm transition duration-300 hover:bg-black/50 hover:text-white hover:opacity-100 focus-visible:opacity-100 group-hover/carrossel:opacity-90">
-              <ChevronLeft size={20} aria-hidden="true" />
-            </button>
-            <button type="button" aria-label="Próxima área" onClick={proxima} className="right-3 absolute top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/30 text-white/80 opacity-60 backdrop-blur-sm transition duration-300 hover:bg-black/50 hover:text-white hover:opacity-100 focus-visible:opacity-100 group-hover/carrossel:opacity-90">
-              <ChevronRight size={20} aria-hidden="true" />
-            </button>
-          </>
-        )}
         </div>
       </div>
     </section>
