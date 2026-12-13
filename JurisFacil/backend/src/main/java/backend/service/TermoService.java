@@ -59,6 +59,16 @@ public class TermoService {
     @Transactional(readOnly = true)
     public List<ExemploResponse> listarExemplosPublicos(Long id) throws RecursoNaoEncontradoException {
         buscarPorId(id);
+        return exemplosOrdenados(id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ExemploResponse> listarExemplosAdmin(Long id) throws RecursoNaoEncontradoException {
+        buscarQualquer(id);
+        return exemplosOrdenados(id);
+    }
+
+    private List<ExemploResponse> exemplosOrdenados(Long id) {
         return exemploRepository.findByTermo_IdOrderByIdAsc(id).stream()
                 .map(e -> new ExemploResponse(e.getId(), id, e.getTexto()))
                 .toList();
@@ -104,7 +114,9 @@ public class TermoService {
         preencher(termo, request, categoria, area);
         termo.setAtivo(request.ativo() == null || request.ativo());
 
-        return paraResponse(termoRepository.save(termo));
+        Termo salvo = termoRepository.save(termo);
+        aplicarExemplos(salvo, request.exemplos());
+        return paraResponse(salvo);
     }
 
     @Transactional
@@ -120,7 +132,9 @@ public class TermoService {
             termo.setAtivo(request.ativo());
         }
 
-        return paraResponse(termoRepository.save(termo));
+        Termo salvo = termoRepository.save(termo);
+        aplicarExemplos(salvo, request.exemplos());
+        return paraResponse(salvo);
     }
 
     @Transactional
@@ -154,6 +168,29 @@ public class TermoService {
         exemplo.setTexto(request.texto().trim());
         Exemplo atualizado = exemploRepository.save(exemplo);
         return new ExemploResponse(atualizado.getId(), termoId, atualizado.getTexto());
+    }
+
+    private void aplicarExemplos(Termo termo, List<TermoRequest.AlteracaoExemplo> mudancas) {
+        if (mudancas == null) return;
+        var ids = new java.util.HashSet<Long>();
+        for (var item : mudancas) {
+            if (item.id() != null && !ids.add(item.id()))
+                throw new IllegalArgumentException("Exemplo repetido.");
+            if (Boolean.TRUE.equals(item.remover()) && item.id() == null)
+                throw new IllegalArgumentException("Informe o exemplo a remover.");
+            if (!Boolean.TRUE.equals(item.remover()) && (item.texto() == null || item.texto().isBlank()))
+                throw new IllegalArgumentException("Informe o texto do exemplo.");
+            Exemplo exemplo = item.id() == null ? new Exemplo() :
+                    exemploRepository.findByIdAndTermo_Id(item.id(), termo.getId())
+                        .orElseThrow(() -> new IllegalArgumentException("Exemplo não pertence a este termo."));
+            if (Boolean.TRUE.equals(item.remover())) {
+                exemploRepository.delete(exemplo);
+            } else {
+                exemplo.setTermo(termo);
+                exemplo.setTexto(item.texto().trim());
+                exemploRepository.save(exemplo);
+            }
+        }
     }
 
     private static void preencher(Termo termo, TermoRequest request, Categoria categoria, AreaDireito area) {

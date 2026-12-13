@@ -69,7 +69,7 @@ public class UsuarioService {
         PoliticaSenha.validar(senhaProvisoria);
         alvo.setSenha(passwordEncoder.encode(senhaProvisoria));
         alvo.setTrocarSenha(true);
-        alvo.setSenhaAlteradaEm(Instant.now().truncatedTo(ChronoUnit.SECONDS));
+        alvo.setSenhaAlteradaEm(Instant.now().truncatedTo(ChronoUnit.MICROS));
         repository.save(alvo);
         return UsuarioResponse.de(alvo);
     }

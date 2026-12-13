@@ -30,6 +30,11 @@ public class AdminTermoController {
         return termoService.listarTodos();
     }
 
+    @GetMapping("/{id}/exemplos")
+    public List<backend.dto.ExemploResponse> exemplos(@PathVariable Long id) throws RecursoNaoEncontradoException {
+        return termoService.listarExemplosAdmin(id);
+    }
+
     @GetMapping("/{id}")
     public Termo buscar(@PathVariable Long id) throws RecursoNaoEncontradoException {
         return termoService.buscarQualquer(id);

@@ -73,6 +73,7 @@ export const excluirTermo = (id, options) => requestJson(`/termos/${encodeURICom
 // Painel administrativo (exige sessão de administrador)
 export const listarTermosAdmin = (options) => requestList('/admin/termos', { ...options, authenticated: true });
 export const buscarTermoAdmin = (id, options) => requestJson(`/admin/termos/${encodeURIComponent(id)}`, { ...options, authenticated: true });
+export const listarExemplosAdmin = (id, options) => requestJson('/admin/termos/' + encodeURIComponent(id) + '/exemplos', { ...options, authenticated: true });
 export const alterarAtivoTermo = (id, ativo, options) => requestJson(`/termos/${encodeURIComponent(id)}/ativo`, { ...options, authenticated: true, method: 'PATCH', data: { ativo } });
 const criarNomeado = (base) => (nome, options) => requestJson(base, { ...options, authenticated: true, method: 'POST', data: { nome: nome.trim() } });
 const renomearNomeado = (base) => (id, nome, options) => requestJson(`${base}/${encodeURIComponent(id)}`, { ...options, authenticated: true, method: 'PUT', data: { nome: nome.trim() } });

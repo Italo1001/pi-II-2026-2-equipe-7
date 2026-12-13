@@ -337,6 +337,43 @@ class BackendApplicationTests {
         areaDireitoRepository.delete(area);
     }
 
+    @Test
+    void exemplosDoFormularioSaoAtomicosEPreservamIds() throws Exception {
+        var area = new backend.model.AreaDireito();
+        area.setNome("Área dos exemplos revisados");
+        area = areaDireitoRepository.saveAndFlush(area);
+        String token = "Bearer " + gerarToken("ADMIN");
+        String base = "{\"termo\":\"Teste dos exemplos\",\"significado\":\"Teste\",\"areaId\":" + area.getId();
+        var criado = mockMvc.perform(post("/termos").header("Authorization", token)
+            .contentType(MediaType.APPLICATION_JSON).content(base + ",\"ativo\":false,\"exemplos\":[{\"texto\":\"Primeiro\"}]}"))
+            .andExpect(status().isCreated()).andReturn();
+        Number id = JsonPath.read(criado.getResponse().getContentAsString(), "$.id");
+        String publico = "/termos/" + id;
+        String privado = "/admin" + publico + "/exemplos";
+        mockMvc.perform(get(publico + "/exemplos")).andExpect(status().isNotFound());
+        mockMvc.perform(get(privado)).andExpect(status().isUnauthorized());
+        var lista = mockMvc.perform(get(privado).header("Authorization", token))
+            .andExpect(status().isOk()).andReturn();
+        Number ex = JsonPath.read(lista.getResponse().getContentAsString(), "$[0].id");
+        mockMvc.perform(put(publico).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+            .content(base + ",\"ativo\":true,\"exemplos\":[{\"id\":" + ex + ",\"texto\":\"Alterado\"},{\"texto\":\"Segundo\"}]}"))
+            .andExpect(status().isOk());
+        mockMvc.perform(put(publico).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+            .content(base + ",\"exemplos\":[{\"id\":" + ex + ",\"remover\":true},{\"id\":999999,\"remover\":true}]}"))
+            .andExpect(status().isBadRequest());
+        mockMvc.perform(put(publico).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+            .content(base + "}")).andExpect(status().isOk());
+        mockMvc.perform(get(publico + "/exemplos")).andExpect(jsonPath("$.length()").value(2))
+            .andExpect(jsonPath("$[0].id").value(ex.intValue())).andExpect(jsonPath("$[0].texto").value("Alterado"));
+        mockMvc.perform(put(publico).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+            .content(base + ",\"exemplos\":[{\"id\":" + ex + ",\"remover\":true}]}"))
+            .andExpect(status().isOk());
+        mockMvc.perform(get(publico + "/exemplos")).andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].texto").value("Segundo"));
+        mockMvc.perform(delete(publico).header("Authorization", token)).andExpect(status().isNoContent());
+        areaDireitoRepository.delete(area);
+    }
+
     private Administrador novoAdministrador(String email, boolean master, boolean trocarSenha) {
         Administrador a = new Administrador();
         a.setNome("Usuário " + email);
@@ -370,6 +407,18 @@ class BackendApplicationTests {
     }
 
     @Test
+    void trocaNoMesmoSegundoTambemInvalidaTokenAnterior() throws Exception {
+        Administrador a = novoAdministrador("mesmo.segundo@example.test", false, false);
+        Instant instante = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
+        String antigo = gerarToken("ADMIN", a.getId(), instante);
+        a.setSenhaAlteradaEm(instante);
+        administradorRepository.saveAndFlush(a);
+        mockMvc.perform(get("/admin/termos").header("Authorization", "Bearer " + antigo))
+                .andExpect(status().isUnauthorized());
+        administradorRepository.delete(a);
+    }
+
+    @Test
     void tokenDeSenhaProvisoriaNaoAcessaOPainel() throws Exception {
         Administrador a = novoAdministrador("provisoria@example.test", false, true);
         String token = gerarToken("SENHA_PROVISORIA", a.getId(), Instant.now());
@@ -396,6 +445,8 @@ class BackendApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.trocarSenha").value(false))
                 .andReturn();
+        mockMvc.perform(get("/admin/termos").header("Authorization", "Bearer " + provisorio))
+                .andExpect(status().isUnauthorized());
         String completo = JsonPath.read(troca.getResponse().getContentAsString(), "$.token");
 
         mockMvc.perform(get("/admin/termos").header("Authorization", "Bearer " + completo))
