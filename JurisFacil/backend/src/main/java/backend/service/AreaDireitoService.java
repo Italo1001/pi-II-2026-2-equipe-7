@@ -6,8 +6,8 @@ import org.springframework.stereotype.Service;
 
 import backend.dto.AreaDireitoComTermosDTO;
 import backend.exception.RecursoNaoEncontradoException;
+import backend.model.AreaDireito;
 import backend.model.Termo;
-import backend.model.areaDireito;
 import backend.repository.AreaDireitoRepository;
 import backend.repository.TermoRepository;
 
@@ -24,13 +24,13 @@ public class AreaDireitoService {
         this.termoRepository = termoRepository;
     }
 
-    public List<areaDireito> listarAreas() {
+    public List<AreaDireito> listarAreas() {
         return areaDireitoRepository.findAll();
     }
 
     public AreaDireitoComTermosDTO listarTermosPorArea(Long id)
             throws RecursoNaoEncontradoException {
-        areaDireito area = areaDireitoRepository.findById(id)
+        AreaDireito area = areaDireitoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Área do Direito não encontrada com id " + id));
         List<Termo> termos = termoRepository.findByArea_Id(id);

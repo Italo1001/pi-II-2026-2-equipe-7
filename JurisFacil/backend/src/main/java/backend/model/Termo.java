@@ -25,13 +25,13 @@ public class Termo {
     @Column(name = "definicao_tecnica", columnDefinition = "TEXT")
     private String significado;
 
-   @ManyToOne
-   @JoinColumn(name = "area_direito_id")
-   private areaDireito area;
+    @ManyToOne
+    @JoinColumn(name = "area_direito_id")
+    private AreaDireito area;
 
-   @ManyToOne
-   @JoinColumn(name = "categoria_id")
-   private Categoria categoria;
+    @ManyToOne
+    @JoinColumn(name = "categoria_id")
+    private Categoria categoria;
 
     public Termo() {
     }
@@ -83,11 +83,11 @@ public class Termo {
     }
     
     @JsonIgnore
-    public areaDireito getAreaDireito() {
+    public AreaDireito getAreaDireito() {
         return area;
     }
 
-    public void setAreaDireito(areaDireito areaDireito) {
-        this.area= areaDireito;
+    public void setAreaDireito(AreaDireito areaDireito) {
+        this.area = areaDireito;
     }
 }
