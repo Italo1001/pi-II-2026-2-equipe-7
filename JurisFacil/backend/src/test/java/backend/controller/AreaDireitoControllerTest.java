@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import backend.exception.GlobalExceptionHandler;
 import backend.exception.RecursoNaoEncontradoException;
+import backend.model.AreaDireito;
 import backend.model.Termo;
 
 class AreaDireitoControllerTest {

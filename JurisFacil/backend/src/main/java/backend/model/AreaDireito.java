@@ -1,10 +1,11 @@
 package backend.model;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.persistence.Column;
 
 @Entity
 @Table(name = "area_direito")
@@ -23,7 +24,6 @@ public class AreaDireito {
 
     @Column(name = "imagem_url", length = 500)
     private String imagemUrl;
-
     public AreaDireito() {
     }
 

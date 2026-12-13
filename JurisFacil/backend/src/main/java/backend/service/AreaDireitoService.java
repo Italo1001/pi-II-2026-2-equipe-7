@@ -13,8 +13,8 @@ import backend.dto.AreaRequest;
 import backend.dto.AreaDireitoComTermosDTO;
 import backend.exception.RecursoEmUsoException;
 import backend.exception.RecursoNaoEncontradoException;
-import backend.model.Termo;
 import backend.model.AreaDireito;
+import backend.model.Termo;
 import backend.repository.AreaDireitoRepository;
 import backend.repository.TermoRepository;
 
