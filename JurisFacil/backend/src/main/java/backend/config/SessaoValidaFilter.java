@@ -53,9 +53,11 @@ public class SessaoValidaFilter extends OncePerRequestFilter {
         if (administrador.isEmpty()) {
             return false;
         }
-        Instant emitidoEm = jwt.getToken().getIssuedAt();
         Instant senhaAlteradaEm = administrador.get().getSenhaAlteradaEm();
-        if (senhaAlteradaEm != null && (emitidoEm == null || emitidoEm.isBefore(senhaAlteradaEm))) {
+        // O iat do JWT tem precisão de segundos. Compare a revisão da credencial,
+        // para encerrar inclusive tokens emitidos no mesmo segundo da troca.
+        String revisao = jwt.getToken().getClaimAsString("credencial");
+        if (!java.util.Objects.equals(revisao, senhaAlteradaEm == null ? null : senhaAlteradaEm.toString())) {
             return false;
         }
         boolean tokenCompleto = jwt.getAuthorities().stream()

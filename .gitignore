@@ -1,4 +1,6 @@
 ﻿/JurisFacil/backups/
 *.backup
-/JurisFacil/.env
+.env
+.env.*
+!.env.example
 .superpowers/

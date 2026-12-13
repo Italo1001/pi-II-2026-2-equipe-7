@@ -57,7 +57,7 @@ public class AuthService {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         Optional<Administrador> encontrado = administradorRepository.findByEmailIgnoreCase(email);
         String hash = encontrado.map(Administrador::getSenha).orElse(hashFicticio);
-        boolean senhaConfere = passwordEncoder.matches(request.senha(), hash);
+        boolean senhaConfere = senhaConfere(request.senha(), hash);
         if (encontrado.isEmpty() || !senhaConfere) {
             throw new CredenciaisInvalidasException();
         }
@@ -78,8 +78,8 @@ public class AuthService {
         }
         administrador.setSenha(passwordEncoder.encode(request.novaSenha()));
         administrador.setTrocarSenha(false);
-        // Encerra as outras sessões: tokens emitidos antes deste segundo deixam de valer.
-        administrador.setSenhaAlteradaEm(Instant.now().truncatedTo(ChronoUnit.SECONDS));
+        // Encerra as outras sessões: tokens com a revisão anterior deixam de valer.
+        administrador.setSenhaAlteradaEm(Instant.now().truncatedTo(ChronoUnit.MICROS));
         administradorRepository.save(administrador);
         return emitirLogin(administrador);
     }
@@ -100,13 +100,16 @@ public class AuthService {
         // Com senha provisória, o token só permite trocar a senha (PUT /auth/senha).
         String papel = administrador.isTrocarSenha() ? "SENHA_PROVISORIA" : "ADMIN";
         Instant agora = Instant.now().truncatedTo(ChronoUnit.SECONDS);
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        var builder = JwtClaimsSet.builder()
             .issuer("jurisfacil")
             .issuedAt(agora)
             .expiresAt(agora.plus(jwtExpiration))
             .subject(administrador.getId().toString())
-            .claim("roles", List.of(papel))
-            .build();
+            .claim("roles", List.of(papel));
+        if (administrador.getSenhaAlteradaEm() != null) {
+            builder.claim("credencial", administrador.getSenhaAlteradaEm().toString());
+        }
+        JwtClaimsSet claims = builder.build();
 
         String token = jwtEncoder.encode(JwtEncoderParameters.from(
             JwsHeader.with(MacAlgorithm.HS256).build(),

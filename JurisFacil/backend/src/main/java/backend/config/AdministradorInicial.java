@@ -50,7 +50,9 @@ public class AdministradorInicial implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        if (email.isEmpty() && senha.isEmpty()) return;
         if (email.isEmpty() || senha.isEmpty()) {
+            logger.warn("Cadastro inicial ignorado: preencha ADMIN_EMAIL e ADMIN_PASSWORD juntos.");
             return;
         }
         // O BCrypt aceita no máximo 72 bytes; letras acentuadas ocupam 2 bytes em UTF-8.
