@@ -30,9 +30,9 @@ class DadosFixosApiTests {
             mock(AreaDireitoRepository.class),
             mock(ExemploRepository.class));
 
-        Termo termo = new Termo(1L, "Dano Moral", "Definição de teste", null);
+        Termo termo = novoTermo(1L, "Dano Moral", "Definição de teste");
 
-        when(repository.findAll()).thenReturn(List.of(termo));
+        when(repository.findByAtivoTrue()).thenReturn(List.of(termo));
 
         assertEquals(1, termoService.listarTermos().size());
         assertEquals("Dano Moral", termoService.listarTermos().getFirst().getNome());
@@ -47,9 +47,9 @@ class DadosFixosApiTests {
             mock(AreaDireitoRepository.class),
             mock(ExemploRepository.class));
 
-        Termo termo = new Termo(1L, "Dano Moral", "Definição de teste", null);
+        Termo termo = novoTermo(1L, "Dano Moral", "Definição de teste");
 
-        when(repository.findById(1L)).thenReturn(Optional.of(termo));
+        when(repository.findByIdAndAtivoTrue(1L)).thenReturn(Optional.of(termo));
 
         assertEquals(1L, termoService.buscarPorId(1L).getId());
     }
@@ -63,7 +63,7 @@ class DadosFixosApiTests {
             mock(AreaDireitoRepository.class),
             mock(ExemploRepository.class));
 
-        when(repository.findById(99L)).thenReturn(Optional.empty());
+        when(repository.findByIdAndAtivoTrue(99L)).thenReturn(Optional.empty());
 
         assertEquals(
             RecursoNaoEncontradoException.class,
@@ -104,10 +104,10 @@ class DadosFixosApiTests {
         categoria.setId(10L);
         categoria.setNome("Responsabilidade Civil");
 
-        Termo termo = new Termo(1L, "Dano Moral", "Definição de teste", null);
+        Termo termo = novoTermo(1L, "Dano Moral", "Definição de teste");
 
         when(categoriaRepository.findById(10L)).thenReturn(Optional.of(categoria));
-        when(termoRepository.findByCategoriaId(10L)).thenReturn(List.of(termo));
+        when(termoRepository.findByAtivoTrueAndCategoriaId(10L)).thenReturn(List.of(termo));
 
         CategoriaComTermosDTO resultado =
             categoriaService.listarTermosPorCategoriaComDTO(10L);
@@ -136,4 +136,12 @@ class DadosFixosApiTests {
         );
     }
 
+
+    private static Termo novoTermo(Long id, String nome, String significado) {
+        Termo termo = new Termo();
+        termo.setId(id);
+        termo.setNome(nome);
+        termo.setSignificado(significado);
+        return termo;
+    }
 }

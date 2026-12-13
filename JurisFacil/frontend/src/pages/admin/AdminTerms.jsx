@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import useApiResource from '../../hooks/useApiResource';
 import RequestState from '../../components/RequestState';
 import { getRequestMessage, requestMessages } from '../../utils/requestMessages';
-import { excluirTermo, listarTermos } from '../../api/api';
+import { alterarAtivoTermo, excluirTermo, listarTermosAdmin } from '../../api/api';
 import { Search, X } from 'lucide-react';
 
 function normalizar(texto) {
@@ -21,7 +21,8 @@ export default function AdminTerms() {
   const [deleteError, setDeleteError] = useState('');
   const [feedback, setFeedback] = useState('');
 
-  const { data, loading, error, retry } = useApiResource(listarTermos);
+  const { data, loading, error, retry } = useApiResource(listarTermosAdmin);
+  const [toggling, setToggling] = useState(null);
   const allTerms = data ?? [];
 
   useEffect(() => {
@@ -55,6 +56,23 @@ export default function AdminTerms() {
       setDeleteError(getRequestMessage(err));
     } finally {
       setDeleting(false);
+    }
+  }
+
+  async function handleToggleAtivo(term) {
+    if (toggling) return;
+    const nomeTermo = term.nome ?? term.termo;
+    const ativar = term.ativo === false;
+    setToggling(term.id);
+    setFeedback('');
+    try {
+      await alterarAtivoTermo(term.id, ativar);
+      setFeedback(`Termo "${nomeTermo}" ${ativar ? 'reativado' : 'desativado'}. ${ativar ? 'Ele voltou a aparecer no site.' : 'Ele não aparece mais no site.'}`);
+      retry();
+    } catch (err) {
+      setFeedback(getRequestMessage(err));
+    } finally {
+      setToggling(null);
     }
   }
 
@@ -157,27 +175,56 @@ export default function AdminTerms() {
                   <tr>
                     <th scope="col" className="p-4">Termo</th>
                     <th scope="col" className="p-4">Área</th>
+                    <th scope="col" className="p-4">Situação</th>
                     <th scope="col" className="p-4">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   {terms.map(term => {
                     const nome = term.nome ?? term.termo;
+                    const inativo = term.ativo === false;
                     return (
-                      <tr key={term.id} className="border-t border-[#D4D1CC]">
+                      <tr key={term.id} className={`border-t border-[#D4D1CC] ${inativo ? 'bg-[#F3F1ED] text-[#696969]' : ''}`}>
                         <th scope="row" className="p-4 font-medium">{nome}</th>
                         <td className="p-4">
                           {term.area?.nome ?? term.area ?? term.categoria?.nome ?? '—'}
                         </td>
                         <td className="p-4">
+                          {inativo ? (
+                            <span className="inline-flex items-center border border-[#D4D1CC] bg-white px-2 py-1 text-xs font-semibold uppercase tracking-wider text-[#696969]">Inativo</span>
+                          ) : (
+                            <span className="inline-flex items-center border border-[#8C7356]/40 bg-[#EEEAE4] px-2 py-1 text-xs font-semibold uppercase tracking-wider text-[#8C7356]">Ativo</span>
+                          )}
+                        </td>
+                        <td className="p-4">
                           <div className="flex items-center gap-4">
+                            {!inativo && (
+                              <Link
+                                className="inline-flex min-h-10 items-center underline"
+                                to={`/termo/${term.id}`}
+                              >
+                                Ver termo
+                                <span className="sr-only"> {nome}</span>
+                              </Link>
+                            )}
+
                             <Link
                               className="inline-flex min-h-10 items-center underline"
-                              to={`/termo/${term.id}`}
+                              to={`/admin/previa/termos/${term.id}/editar`}
                             >
-                              Ver termo
+                              Editar
                               <span className="sr-only"> {nome}</span>
                             </Link>
+
+                            <button
+                              type="button"
+                              disabled={toggling === term.id}
+                              onClick={() => handleToggleAtivo(term)}
+                              className="inline-flex min-h-10 items-center border border-[#D4D1CC] px-3 text-sm hover:bg-[#EEEAE4] disabled:opacity-50"
+                            >
+                              {toggling === term.id ? 'Salvando…' : inativo ? 'Reativar' : 'Desativar'}
+                              <span className="sr-only"> {nome}</span>
+                            </button>
 
                             <button
                               type="button"

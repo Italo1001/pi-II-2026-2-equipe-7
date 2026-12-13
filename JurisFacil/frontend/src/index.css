@@ -41,6 +41,16 @@ button {
 }
 [id] { scroll-margin-top: 6rem; }
 :focus-visible { outline: 2px solid #8C7356; outline-offset: 4px; }
+/* Nas caixas de busca, o destaque é a borda da caixa inteira (campo + lupa), não um contorno só no campo. */
+.caixa-busca :focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+}
+
+/* Carrossel de Áreas do Direito: sem barra de rolagem (troca pelas setas, sozinho ou deslizando no toque). */
+.faixa-areas {
+  scrollbar-width: none;
+}
+.faixa-areas::-webkit-scrollbar {
+  display: none;
 }
