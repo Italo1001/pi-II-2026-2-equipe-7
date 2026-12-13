@@ -3,7 +3,6 @@ package backend.controller;
 import java.util.List;
 
 import backend.dto.AreaDireitoComTermosDTO;
-import backend.model.areaDireito;
 import backend.service.AreaDireitoService;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -16,37 +15,38 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import backend.exception.GlobalExceptionHandler;
 import backend.exception.RecursoNaoEncontradoException;
+import backend.model.AreaDireito;
 import backend.model.Termo;
 
 class AreaDireitoControllerTest {
 
     private MockMvc mockMvc;
-    private AreaDireitoService areaDireitoService;
+    private AreaDireitoService AreaDireitoService;
 
     @BeforeEach
     @SuppressWarnings("unused")
     void configurar() {
-        areaDireitoService = mock(AreaDireitoService.class);
-        mockMvc = MockMvcBuilders.standaloneSetup(new AreaDireitoController(areaDireitoService))
+        AreaDireitoService = mock(AreaDireitoService.class);
+        mockMvc = MockMvcBuilders.standaloneSetup(new AreaDireitoController(AreaDireitoService))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
 
     @Test
     void listarAreasRetornaIdsENomesPersistidos() throws Exception {
-        areaDireito area = new areaDireito();
+        AreaDireito area = new AreaDireito();
         area.setId(4L);
         area.setNome("Direito Civil");
-        when(areaDireitoService.listarAreas()).thenReturn(List.of(area));
+        when(AreaDireitoService.listarAreas()).thenReturn(List.of(area));
         mockMvc.perform(get("/areas"))
                 .andExpect(status().isOk())
                 .andExpect(content().json("[{\"id\":4,\"nome\":\"Direito Civil\"}]"));
-        verify(areaDireitoService).listarAreas();
+        verify(AreaDireitoService).listarAreas();
     }
 
     @Test
     void listarAreasSemRegistrosRetornaListaVazia() throws Exception {
-        when(areaDireitoService.listarAreas()).thenReturn(List.of());
+        when(AreaDireitoService.listarAreas()).thenReturn(List.of());
         mockMvc.perform(get("/areas")).andExpect(status().isOk())
                 .andExpect(content().json("[]"));
     }
@@ -57,11 +57,11 @@ class AreaDireitoControllerTest {
         termo.setId(8L);
         termo.setNome("Dano Moral");
         termo.setSignificado("Lesão a direitos da personalidade.");
-        areaDireito area = new areaDireito();
+        AreaDireito area = new AreaDireito();
         area.setId(1L);
         area.setNome("Direito Civil");
         termo.setAreaDireito(area);
-        when(areaDireitoService.listarTermosPorArea(1L))
+        when(AreaDireitoService.listarTermosPorArea(1L))
                 .thenReturn(new AreaDireitoComTermosDTO(1L, "Direito Civil", List.of(termo)));
 
         mockMvc.perform(get("/areas/1/termos"))
@@ -82,7 +82,7 @@ class AreaDireitoControllerTest {
 
     @Test
     void listarTermosPorAreaInexistenteRetornaNotFound() throws Exception {
-        when(areaDireitoService.listarTermosPorArea(99L))
+        when(AreaDireitoService.listarTermosPorArea(99L))
                 .thenThrow(new RecursoNaoEncontradoException(
                         "Área do Direito não encontrada com id 99"));
 

@@ -10,10 +10,10 @@ import backend.dto.ExemploResponse;
 import backend.dto.TermoRequest;
 import backend.dto.TermoResponse;
 import backend.exception.RecursoNaoEncontradoException;
+import backend.model.AreaDireito;
 import backend.model.Categoria;
 import backend.model.Exemplo;
 import backend.model.Termo;
-import backend.model.areaDireito;
 import backend.repository.AreaDireitoRepository;
 import backend.repository.CategoriaRepository;
 import backend.repository.ExemploRepository;
@@ -58,7 +58,7 @@ public class TermoService {
 
     public TermoResponse criar(TermoRequest request) throws RecursoNaoEncontradoException {
         Categoria categoria = buscarCategoria(request.categoriaId());
-        areaDireito area = buscarAreaDireito(request.areaId());
+        AreaDireito area = buscarAreaDireito(request.areaId());
 
         Termo termo = new Termo();
         termo.setNome(request.termo().trim());
@@ -72,7 +72,7 @@ public class TermoService {
     public TermoResponse atualizar(Long id, TermoRequest request) throws RecursoNaoEncontradoException {
         Termo termo = buscarPorId(id);
         Categoria categoria = buscarCategoria(request.categoriaId());
-        areaDireito area = buscarAreaDireito(request.areaId());
+        AreaDireito area = buscarAreaDireito(request.areaId());
 
         termo.setNome(request.termo().trim());
         termo.setSignificado(request.significado().trim());
@@ -119,7 +119,7 @@ public class TermoService {
                         "Categoria não encontrada com id " + id));
     }
 
-    private areaDireito buscarAreaDireito(Long id) throws RecursoNaoEncontradoException {
+    private AreaDireito buscarAreaDireito(Long id) throws RecursoNaoEncontradoException {
         return areaDireitoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Área do Direito não encontrada com id " + id));

@@ -24,7 +24,7 @@ import backend.exception.RecursoNaoEncontradoException;
 import backend.model.Categoria;
 import backend.model.Exemplo;
 import backend.model.Termo;
-import backend.model.areaDireito;
+import backend.model.AreaDireito;
 import backend.repository.AreaDireitoRepository;
 import backend.repository.CategoriaRepository;
 import backend.repository.ExemploRepository;
@@ -43,7 +43,7 @@ class TermoServiceTest {
             exemploRepository);
 
     private final Categoria categoria = new Categoria();
-    private final areaDireito area = new areaDireito();
+    private final AreaDireito area = new AreaDireito();
 
     @BeforeEach
     @SuppressWarnings("unused")

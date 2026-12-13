@@ -1,15 +1,15 @@
 package backend.model;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.persistence.Column;
 
 @Entity
 @Table(name = "area_direito")
 
-public class areaDireito {
+public class AreaDireito {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -18,7 +18,7 @@ public class areaDireito {
     @Column(name = "nome")
     private String nome;
 
-    public areaDireito() {
+    public AreaDireito() {
     }
 
     public Long getId() {

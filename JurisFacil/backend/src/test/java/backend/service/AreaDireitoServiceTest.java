@@ -14,7 +14,7 @@ import static org.mockito.Mockito.when;
 import backend.dto.AreaDireitoComTermosDTO;
 import backend.exception.RecursoNaoEncontradoException;
 import backend.model.Termo;
-import backend.model.areaDireito;
+import backend.model.AreaDireito;
 import backend.repository.AreaDireitoRepository;
 import backend.repository.TermoRepository;
 
@@ -27,7 +27,7 @@ class AreaDireitoServiceTest {
 
     @Test
     void listarAreasRetornaAreasDoRepositorio() {
-        List<areaDireito> areas = List.of(new areaDireito());
+        List<AreaDireito> areas = List.of(new AreaDireito());
         when(areaDireitoRepository.findAll()).thenReturn(areas);
 
         assertEquals(areas, areaDireitoService.listarAreas());
@@ -36,7 +36,7 @@ class AreaDireitoServiceTest {
 
     @Test
     void listarTermosPorAreaRetornaDadosDaAreaETermosVinculados() throws Exception {
-        areaDireito area = new areaDireito();
+        AreaDireito area = new AreaDireito();
         area.setId(4L);
         area.setNome("Direito Civil");
         List<Termo> termos = List.of(new Termo());
