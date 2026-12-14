@@ -110,6 +110,11 @@ public class TermoService {
         Categoria categoria = buscarCategoria(request.categoriaId());
         AreaDireito area = buscarAreaDireito(request.areaId());
 
+        if (request.exemplos() == null || request.exemplos().stream().noneMatch(e ->
+                e != null && e.id() == null && !Boolean.TRUE.equals(e.remover())
+                        && e.texto() != null && !e.texto().isBlank())) {
+            throw new IllegalArgumentException("Informe pelo menos um exemplo de uso.");
+        }
         Termo termo = new Termo();
         preencher(termo, request, categoria, area);
         termo.setAtivo(request.ativo() == null || request.ativo());

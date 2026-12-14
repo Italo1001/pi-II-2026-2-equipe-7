@@ -42,7 +42,9 @@ public class Termo {
 
     // Opcional desde que o painel passou a usar só as áreas do Direito (migração 006).
     @ManyToOne
-    @JoinColumn(name = "categoria_id")
+    @jakarta.persistence.JoinTable(name = "termo_categoria",
+            joinColumns = @JoinColumn(name = "termo_id"),
+            inverseJoinColumns = @JoinColumn(name = "categoria_id"))
     private Categoria categoria;
 
     public Termo() {

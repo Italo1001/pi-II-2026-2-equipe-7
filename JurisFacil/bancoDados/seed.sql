@@ -22,7 +22,11 @@ INSERT INTO categoria (nome) VALUES
 ('Previdência'),
 ('Responsabilidade Civil');
 
-INSERT INTO termo (
+CREATE TEMP TABLE termos_seed (
+    ordem SERIAL, nome TEXT, definicao_tecnica TEXT, explicacaoclara TEXT,
+    area_direito_id INTEGER, categoria_id INTEGER, fonte TEXT
+);
+INSERT INTO termos_seed (
     nome,
     definicao_tecnica,
     explicacaoClara,
@@ -351,6 +355,12 @@ INSERT INTO termo (
     'É a condição de quem está protegido pelo sistema previdenciário, cumprindo as regras necessárias para manter essa proteção.',
     10, 9, 'Lei nº 8.213/1991'
 );
+
+INSERT INTO termo (nome, definicao_tecnica, explicacaoclara, area_direito_id, fonte)
+SELECT nome, definicao_tecnica, explicacaoclara, area_direito_id, fonte FROM termos_seed ORDER BY ordem;
+INSERT INTO termo_categoria (termo_id, categoria_id)
+SELECT t.id, s.categoria_id FROM termos_seed s JOIN termo t ON t.nome = s.nome;
+DROP TABLE termos_seed;
 
 INSERT INTO exemplo (texto, termo_id) VALUES
 (

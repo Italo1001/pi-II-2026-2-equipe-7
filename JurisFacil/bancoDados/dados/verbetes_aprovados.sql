@@ -46,11 +46,14 @@ INSERT INTO v VALUES
 INSERT INTO area_direito (nome) SELECT DISTINCT area FROM v ON CONFLICT (nome) DO NOTHING;
 INSERT INTO categoria (nome) SELECT DISTINCT area FROM v ON CONFLICT (nome) DO NOTHING;
 UPDATE termo t SET nome = v.nome, definicao_tecnica = v.sig, explicacaoclara = v.simp, fonte = v.fonte,
-  area_direito_id = (SELECT id FROM area_direito WHERE nome = v.area), categoria_id = (SELECT id FROM categoria WHERE nome = v.area), ativo = true
+  area_direito_id = (SELECT id FROM area_direito WHERE nome = v.area), ativo = true
 FROM v WHERE lower(t.nome) = lower(v.nome);
-INSERT INTO termo (nome, definicao_tecnica, explicacaoclara, fonte, area_direito_id, categoria_id, ativo)
-SELECT v.nome, v.sig, v.simp, v.fonte, (SELECT id FROM area_direito WHERE nome = v.area), (SELECT id FROM categoria WHERE nome = v.area), true
+INSERT INTO termo (nome, definicao_tecnica, explicacaoclara, fonte, area_direito_id, ativo)
+SELECT v.nome, v.sig, v.simp, v.fonte, (SELECT id FROM area_direito WHERE nome = v.area), true
 FROM v WHERE NOT EXISTS (SELECT 1 FROM termo t WHERE lower(t.nome) = lower(v.nome));
+INSERT INTO termo_categoria (termo_id, categoria_id)
+SELECT t.id, c.id FROM v JOIN termo t ON lower(t.nome) = lower(v.nome) JOIN categoria c ON c.nome = v.area
+ON CONFLICT (termo_id) DO UPDATE SET categoria_id = EXCLUDED.categoria_id;
 DELETE FROM exemplo WHERE termo_id IN (SELECT t.id FROM termo t JOIN v ON lower(t.nome) = lower(v.nome));
 INSERT INTO exemplo (texto, termo_id) SELECT v.ex, t.id FROM v JOIN termo t ON lower(t.nome) = lower(v.nome);
 COMMIT;

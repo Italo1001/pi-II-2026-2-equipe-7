@@ -69,8 +69,7 @@ class TermoServiceTest {
         TermoResponse resposta = termoService.criar(new TermoRequest(
                 " Habeas Data ",
                 " Acesso a informações pessoais. ",
-                3L,
-                4L));
+                null, null, 3L, 4L, null, java.util.List.of(new TermoRequest.AlteracaoExemplo(null, "Exemplo válido", false))));
 
         assertEquals(10L, resposta.id());
         assertEquals("Habeas Data", resposta.termo());
@@ -262,13 +261,13 @@ class TermoServiceTest {
     @Test
     void criarGravaExplicacaoEFonteENormalizaVazioParaNull() throws Exception {
         TermoResponse completo = termoService.criar(new TermoRequest(
-                "Habeas Data", "Definição.", "  Explicação simples.  ", " CF/88 ", 3L, 4L, null));
+                "Habeas Data", "Definição.", "  Explicação simples.  ", " CF/88 ", 3L, 4L, null, java.util.List.of(new TermoRequest.AlteracaoExemplo(null, "Exemplo válido", false))));
         assertEquals("Explicação simples.", completo.explicacaoClara());
         assertEquals("CF/88", completo.fonte());
         assertEquals(true, completo.ativo());
 
         TermoResponse vazio = termoService.criar(new TermoRequest(
-                "Habeas Data", "Definição.", "   ", "", 3L, 4L, false));
+                "Habeas Data", "Definição.", "   ", "", 3L, 4L, false, java.util.List.of(new TermoRequest.AlteracaoExemplo(null, "Exemplo válido", false))));
         assertEquals(null, vazio.explicacaoClara());
         assertEquals(null, vazio.fonte());
         assertEquals(false, vazio.ativo());

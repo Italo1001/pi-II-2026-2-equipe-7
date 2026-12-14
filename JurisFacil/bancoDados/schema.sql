@@ -17,7 +17,6 @@ CREATE TABLE termo (
     -- Opcional: o cadastro pelo painel ainda não envia a explicação simples.
     explicacaoClara TEXT,
     area_direito_id INTEGER NOT NULL REFERENCES area_direito(id),
-    categoria_id INTEGER REFERENCES categoria(id), -- opcional (006)
     fonte VARCHAR(255),
     -- Termos inativos não aparecem no site público.
     ativo BOOLEAN NOT NULL DEFAULT true
@@ -51,7 +50,11 @@ CREATE TABLE configuracao_site (
 -- O login busca o e-mail sem diferenciar maiúsculas de minúsculas.
 CREATE UNIQUE INDEX ux_administrador_email_lower ON administrador (LOWER(email));
 CREATE INDEX ix_termo_area_direito ON termo (area_direito_id);
-CREATE INDEX ix_termo_categoria ON termo (categoria_id);
+CREATE TABLE IF NOT EXISTS termo_categoria (
+    termo_id INTEGER PRIMARY KEY REFERENCES termo(id) ON DELETE CASCADE,
+    categoria_id INTEGER NOT NULL REFERENCES categoria(id)
+);
+CREATE INDEX IF NOT EXISTS ix_termo_categoria_vinculo ON termo_categoria (categoria_id);
 CREATE INDEX ix_termo_ativo ON termo (ativo);
 CREATE INDEX ix_exemplo_termo ON exemplo (termo_id);
 
