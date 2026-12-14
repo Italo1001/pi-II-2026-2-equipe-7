@@ -130,7 +130,7 @@ class CategoriaOpcionalTests {
     void administradorCadastraTermoSemCategoria() throws Exception {
         AreaDireito area = area("Área sem categoria");
         String json = """
-            {"termo":"Anticrese","significado":"Garantia real sobre frutos e rendimentos de imóvel.","areaId":%d}
+            {"termo":"Anticrese","significado":"Garantia real sobre frutos e rendimentos de imóvel.","exemplos":[{"texto":"Uso em contexto."}],"areaId":%d}
             """.formatted(area.getId());
         mockMvc.perform(post("/termos").header("Authorization", token(master()))
                 .contentType(MediaType.APPLICATION_JSON).content(json))

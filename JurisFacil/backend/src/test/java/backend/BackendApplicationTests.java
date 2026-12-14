@@ -344,6 +344,11 @@ class BackendApplicationTests {
         area = areaDireitoRepository.saveAndFlush(area);
         String token = "Bearer " + gerarToken("ADMIN");
         String base = "{\"termo\":\"Teste dos exemplos\",\"significado\":\"Teste\",\"areaId\":" + area.getId();
+        for (String exemplos : new String[]{"", ",\"exemplos\":[]", ",\"exemplos\":[{\"texto\":\"   \"}]"}) {
+            mockMvc.perform(post("/termos").header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content(base + exemplos + "}"))
+                .andExpect(status().isBadRequest());
+        }
         var criado = mockMvc.perform(post("/termos").header("Authorization", token)
             .contentType(MediaType.APPLICATION_JSON).content(base + ",\"ativo\":false,\"exemplos\":[{\"texto\":\"Primeiro\"}]}"))
             .andExpect(status().isCreated()).andReturn();

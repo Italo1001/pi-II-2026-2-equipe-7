@@ -66,7 +66,7 @@ function TermForm({ id, data }) {
     : { ...vazio, nome: (params.get('nome') ?? '').slice(0, 120) }));
   const [message, setMessage] = useState('');
   const seq = useRef(0);
-  const [exemplos, setExemplos] = useState(() => data.exemplos.map(e => ({ ...e, chave: 'e' + e.id })));
+  const [exemplos, setExemplos] = useState(() => editando ? data.exemplos.map(e => ({ ...e, chave: 'e' + e.id })) : [{ chave: 'inicial', texto: '' }]);
   const [saving, setSaving] = useState(false);
   const missingOptions = !areas.length;
 
@@ -86,6 +86,10 @@ function TermForm({ id, data }) {
       return;
     }
 
+    if (!editando && !exemplos.some(e => e.texto.trim())) {
+      setMessage('Informe pelo menos um exemplo de uso.');
+      return;
+    }
     const alterados = exemplos.filter(e => !e.id ? e.texto.trim() :
       data.exemplos.find(original => original.id === e.id)?.texto !== e.texto);
     if (alterados.some(e => !e.texto.trim())) {
@@ -116,7 +120,7 @@ function TermForm({ id, data }) {
       await cadastrarTermo(dados);
       setMessage(requestMessages.saved);
       setValores(vazio);
-      setExemplos([]);
+      setExemplos([{ chave: 'inicial', texto: '' }]);
     } catch (err) {
       setMessage(getRequestMessage(err));
     } finally {
@@ -158,7 +162,7 @@ function TermForm({ id, data }) {
         </div>
 
         <fieldset className="space-y-3">
-          <legend className="font-semibold">Exemplos de uso (opcionais)</legend>
+          <legend className="font-semibold">Exemplos de uso {editando ? '' : '(pelo menos um obrigatório)'}</legend>
           {exemplos.map((e, i) => (
             <div key={e.chave}>
               <label htmlFor={'exemplo-' + e.chave}>Exemplo {i + 1}</label>
